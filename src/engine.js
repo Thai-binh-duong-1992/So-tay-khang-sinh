@@ -177,7 +177,8 @@
       'Liều đầu (liều nạp) cho ngay, không chờ buổi lọc.',
       'Màng lọc high-flux làm tăng thải vancomycin, aminoglycoside: dựa vào nồng độ trước lọc.',
       'Còn nước tiểu tồn dư: tránh aminoglycoside kéo dài để giữ chức năng thận tồn dư.'] : [];
-    return { syn: { id: s.id, ten: s.ten, mo: s.mo, tg: s.tg, ghi: s.ghi, cb: s.cb, ref: s.ref, dc: !!s.dc }, nguon, than: t, hd, ra, canhBao, tuongTac, theoDoi, hdGhi };
+    const tdp = ids.filter(x => D.TDP && D.TDP[x]).map(x => ({ id: x, ten: D.DRUGS[x].ten, tdp: D.TDP[x][0], theo: D.TDP[x][1], tg: D.PHA && D.PHA[x] ? D.PHA[x].tg : '' }));
+    return { syn: { id: s.id, ten: s.ten, mo: s.mo, tg: s.tg, ghi: s.ghi, cb: s.cb, ref: s.ref, dc: !!s.dc }, nguon, than: t, hd, ra, canhBao, tuongTac, theoDoi, hdGhi, tdp };
   }
 
 
@@ -379,7 +380,7 @@
         for (let x = now + 48; x < ketThuc; x += 48) { const L = trongLoc(x); add(L ? L.e : x, id, P.lieu, 'duy', L ? 'Dời ra sau lọc' : ''); }
         cach = (P.nap ? 'Nạp ' + P.nap + ', sau đó ' : '') + P.lieu + ' mỗi 48 giờ; rơi vào giờ lọc thì cho sau lọc';
       }
-      thuoc.push({ id, ten: d.ten, cach, pha, tuDong: true, dc: !!d.dc });
+      thuoc.push({ id, ten: d.ten, cach, pha, tuDong: true, dc: !!d.dc, tdp: D.TDP && D.TDP[id] ? D.TDP[id] : null });
     }
     ev.sort((a, b) => a.t - b.t);
     const ngay = [];

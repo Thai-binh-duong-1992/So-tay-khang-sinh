@@ -56,6 +56,7 @@
     for (const x of o.thuoc) {
       h += `<div class="rx"><div class="n">${esc(x.ten)}${x.dc ? ' <span class="ck">ĐỐI CHIẾU</span>' : ''}</div><div class="d">${esc(x.cach)}</div>`;
       if (x.pha) h += `<ul style="margin:6px 0 0"><li><b>Dạng:</b> ${esc(x.pha.lo)}</li><li><b>Hoàn nguyên:</b> ${esc(x.pha.hn)}</li><li><b>Pha loãng:</b> ${esc(x.pha.pha)}</li><li><b>Thời gian truyền:</b> ${esc(x.pha.tg)}</li>${x.pha.kv ? `<li><b>Lưu ý:</b> ${esc(x.pha.kv)}</li>` : ''}</ul>`;
+      if (x.tdp) h += `<div class="m" style="margin-top:6px"><b>Tác dụng phụ:</b> ${esc(x.tdp[0])}${x.tdp[1] ? '<br><b>Theo dõi:</b> ' + esc(x.tdp[1].replace(/\[\[[^\]]*\]\]/g, '')) : ''}</div>`;
       if (x.id === 'vancomycin') h += '<p class="m">Chi tiết liều theo nồng độ trước lọc: <a href="#vanco-1">công cụ vancomycin</a>.</p>';
       h += '</div>';
       text += '\n' + x.ten + ': ' + x.cach + (x.pha ? '. Pha: ' + x.pha.hn + '; ' + x.pha.pha + '; truyền ' + x.pha.tg : '');

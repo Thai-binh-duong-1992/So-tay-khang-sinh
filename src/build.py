@@ -81,6 +81,18 @@ def chunks(lst, sizes):
     while i < len(lst): out.append(lst[i:i+sizes[-1]]); i += sizes[-1]
     return out
 ckd_parts = chunks(VISIBLE, CKD_CHUNK)
+from tdp import TDP
+from hdlich import PHA
+TDP_IDS = [k for k in VISIBLE if k in TDP]; PHA_IDS = [k for k in VISIBLE if k in PHA]
+TDP_CHUNK = [8, 9, 9, 9, 9]; PHA_CHUNK = [12, 13, 13]
+tdp_parts = chunks(TDP_IDS, TDP_CHUNK); pha_parts = chunks(PHA_IDS, PHA_CHUNK)
+def tdp_row(k):
+    a, b = TDP[k]; tg = PHA.get(k, {}).get('tg', '')
+    return (f'<tr><td><b>{html.escape(DRUGS[k]["ten"])}</b>' + (f'<br><span class="alt">Truyền: {html.escape(tg)}</span>' if tg else '') +
+            f'</td><td>{html.escape(a)}</td><td>{html.escape(b).replace("[[", "[[")}</td></tr>')
+def pha_row(k):
+    x = PHA[k]
+    return f'<tr><td><b>{html.escape(DRUGS[k]["ten"])}</b><br><span class="alt">{html.escape(x["lo"])}</span></td><td>{html.escape(x["hn"])}</td><td>{html.escape(x["pha"])}</td><td>{html.escape(x["tg"])}' + (f'<br><span class="alt">{html.escape(x["kv"])}</span>' if x['kv'] else '') + '</td></tr>'
 hd_parts = chunks(VISIBLE, HD_CHUNK)
 
 # ---------------- bảng vancomycin sinh bằng engine.js (cùng code với web) ----------------
@@ -110,7 +122,7 @@ ORDER = (['cach-dung','a-nguyen-tac','a-pkpd','a-di-ung','a-khang-thuoc','a-tdm'
          ['c-tong-quan','du-phong','ie-du-phong','ie-tu-nhien','ie-nhan-tao','c-ie-dich','cied-tui','cied-day','cho-choc','graft'] +
          ['d-uoc-tinh','d-nguyen-tac'] + [f'bang-ckd-{i+1}' for i in range(len(ckd_parts))] +
          ['d-hd'] + [f'bang-hd-{i+1}' for i in range(len(hd_parts))] + ['d-lich','cath-hd','d-than-doc','d-pd-crrt'] +
-         ['cong-cu','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2'])
+         ['cong-cu','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2'] + [f'tdp-{i+1}' for i in range(len(tdp_parts))] + [f'pha-{i+1}' for i in range(len(pha_parts))])
 P = []
 for id in ORDER:
     if id in SYNMAP:
@@ -136,6 +148,16 @@ for id in ORDER:
         body = '<table class="t tt"><tr><th style="width:30%">Kháng sinh</th><th>Tương tác và xử trí</th></tr>' + rowsx + '</table>'
         if id == 'tuong-tac-2': body += '<p class="small">Nguồn: nhãn thuốc[[LABEL]], ESC 2023[[ESCIE23]]. Công cụ web tự hiện cảnh báo khi chọn thuốc tim mạch bệnh nhân đang dùng.</p>'
         P.append(dict(sec='E', id=id, title='Tương tác kháng sinh với thuốc tim mạch' + (' (tiếp)' if id == 'tuong-tac-2' else ''), html=body))
+    elif id.startswith('tdp-'):
+        i = int(id.split('-')[-1]) - 1
+        intro = '<p class="small">Tác dụng phụ quan trọng và cách theo dõi; thời gian truyền tối thiểu. Nguồn: nhãn thuốc[[LABEL]], [[IDSACDI21,PASTERNAK18,PAYNE17,RYBAK20]]. Kháng sinh nguy cơ C. difficile cao: clindamycin, quinolone, cephalosporin thế hệ 3–4, carbapenem.</p>' if i == 0 else ''
+        body = intro + '<table class="t dt"><tr><th style="width:22%">Thuốc</th><th>Tác dụng phụ cần nhớ</th><th style="width:34%">Theo dõi, phòng, xử trí</th></tr>' + ''.join(tdp_row(k) for k in tdp_parts[i]) + '</table>'
+        P.append(dict(sec='E', id=id, title='Tác dụng phụ & tốc độ truyền' + (f' ({i+1}/{len(tdp_parts)})'), html=body))
+    elif id.startswith('pha-'):
+        i = int(id.split('-')[-1]) - 1
+        intro = '<p class="small">Theo tờ hướng dẫn sử dụng thường gặp; biệt dược tại khoa có thể khác (<span class="ck">ĐỐI CHIẾU</span>). Thể tích pha loãng là thể tích dịch truyền[[LABEL,TTSP]].</p>' if i == 0 else ''
+        body = intro + '<table class="t dt"><tr><th style="width:24%">Thuốc, dạng</th><th style="width:22%">Hoàn nguyên</th><th style="width:24%">Pha loãng</th><th>Truyền, lưu ý</th></tr>' + ''.join(pha_row(k) for k in pha_parts[i]) + '</table>'
+        P.append(dict(sec='E', id=id, title='Cách pha & truyền kháng sinh' + (f' ({i+1}/{len(pha_parts)})'), html=body))
     else:
         P.append(pg(id))
 missing = [p['id'] for p in c0.P if p['id'] not in ORDER]

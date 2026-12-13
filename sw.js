@@ -1,5 +1,5 @@
 // Sổ tay sử dụng kháng sinh – đọc offline
-const CACHE = 'sotay-khangsinh-v3';
+const CACHE = 'sotay-khangsinh-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './so-tay-khang-sinh.pdf'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
