@@ -70,3 +70,29 @@ for (const s of D.SYN) for (const tt of ['thuong', 'ckd', 'hd']) for (const du o
   for (const x of r.ra) assert(x.chon.lieu, s.id + x.chon.id);
 }
 console.log('Tất cả kiểm thử đạt.');
+// ---------- vancomycin ----------
+const V = KS.VANCO;
+// Matzke: CrCl 60, 70 kg → CL = (3,66+41,34)*0,06 = 2,70 L/h; Vd 0,89*70 = 62,3 L
+let p = V.vPop(60, 70); near(p.cl, 2.70, 0.01, 'CL Matzke'); near(p.vd, 62.3, 0.1, 'Vd Matzke');
+// khởi đầu: CrCl 90, 70 kg, nặng → nạp 1750 mg; phác đồ AUC 400–600
+let k = V.vKhoiDau({ can: 70, cao: 170, crcl: 90, trangThai: 'thuong', nhiem: 'nang', cachTruyen: 'ngatquang' });
+assert.equal(k.nap, 1750); assert(k.phacDo && k.phacDo.auc >= 400 && k.phacDo.auc <= 600, JSON.stringify(k.phacDo));
+// truyền liên tục: Css 22,5 → AUC dự đoán ≈ 540
+k = V.vKhoiDau({ can: 70, cao: 170, crcl: 90, trangThai: 'thuong', nhiem: 'nang', cachTruyen: 'lientuc' });
+near(k.lienTuc.aucDuDoan, 540, 40, 'AUC liên tục'); assert.equal(k.nap, 1500);
+// hai mẫu: tạo dữ liệu giả từ ke 0,1, Vd 50 L, 1000 mg q12h, đo đỉnh t=2h, đáy t=11,5h
+{ const ke = 0.1, vd = 50, ss = V.vSS(1000, 12, ke, vd);
+  const c1 = ss.cmax * Math.exp(-ke * 1), c2 = ss.cmax * Math.exp(-ke * 10.5);
+  const r = V.vHaiMau({ dose: 1000, tau: 12, c1, t1: 2, c2, t2: 11.5 });
+  near(r.ke, 0.1, 1e-6, 'ke 2 mẫu'); near(r.vd, 50, 2, 'Vd 2 mẫu');
+  near(r.auc, 2000 / (ke * vd), 25, 'AUC 2 mẫu (≈ liều ngày/CL)');
+  // chỉ đáy, Vd quần thể đúng 50 L (CrCl 70 → 0,72*69,44)
+  const r1 = V.vMotMau({ dose: 1000, tau: 12, c2: ss.cmin, crcl: 70, can: 50 / 0.72 });
+  near(r1.ke, 0.1, 0.002, 'ke 1 mẫu'); }
+// liên tục: Css 15 với 2 g/ngày → liều mới 3 g
+let lt = V.vLienTuc({ css: 15, ngay: 2000 }); assert.equal(lt.moi, 3000);
+// lọc máu
+assert.equal(V.vLocMau({ truoc: 12, lieu: 750 }).moi, 1000); assert.equal(V.vLocMau({ truoc: 28, lieu: 750 }).moi, 0);
+// pha: 1250 mg ngoại vi → túi 250 mL, ≥ 125 phút → 135 phút
+let ph = V.vPha(1250, 'nv'); assert.equal(ph.the, 250); assert(ph.phut >= 125, ph.phut);
+console.log('Vancomycin: kiểm thử đạt.');

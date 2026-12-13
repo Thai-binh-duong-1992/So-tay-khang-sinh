@@ -63,6 +63,7 @@
       h += '</div>';
     }
     h += '</div>';
+    if (r.ra.some(x => /vancomycin/i.test(x.chon.ten))) h += '<div class="card"><h3>Có vancomycin trong phác đồ</h3><p style="margin:0 0 8px">Tính liều nạp, liều duy trì theo AUC, cách pha và lịch đo nồng độ cho bệnh nhân này.</p><button class="gotool" id="t-vanco" type="button">Tính chi tiết vancomycin →</button></div>';
     if (r.hdGhi.length) h += '<div class="card"><h3>Lọc máu chu kỳ: thời điểm cho thuốc</h3><ul>' + r.hdGhi.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
     if (r.tuongTac.length) h += '<div class="card"><h3>Tương tác với thuốc tim mạch</h3>' + r.tuongTac.map(x => `<div class="wa"><b>${esc(x.thuoc)} × ${esc(x.timMach)}</b><br>${esc(x.msg)}</div>`).join('') + '</div>';
     h += '<div class="card"><h3>Thời gian và theo dõi</h3><p style="margin:0 0 6px"><b>Thời gian:</b> ' + esc(r.syn.tg) + '</p><ul>' + r.theoDoi.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
@@ -91,7 +92,13 @@
   });
   $('#t-rs').addEventListener('click', () => { form.reset(); $('#t-out').innerHTML = ''; lastText = ''; veCo(); veThan(); });
   document.addEventListener('click', e => {
-    const b = e.target.closest('.gotool'); if (!b) return;
+    if (e.target.closest('#t-vanco')) {
+      const i = doc();
+      location.hash = '#vanco-1';
+      setTimeout(() => window.dispatchEvent(new CustomEvent('vanco-prefill', { detail: { tuoi: i.tuoi, gioi: i.gioi, can: i.can, cao: i.cao, cr: i.cr, donVi: i.donVi, trangThai: i.trangThai, nang: !!(i.co && i.co.nang) } })), 50);
+      return;
+    }
+    const b = e.target.closest('.gotool'); if (!b || !b.dataset.hc) return;
     $('#t-hc').value = b.dataset.hc; veCo(); location.hash = '#cong-cu';
   });
   veCo();

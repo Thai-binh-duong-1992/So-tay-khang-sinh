@@ -180,5 +180,130 @@
     return { syn: { id: s.id, ten: s.ten, mo: s.mo, tg: s.tg, ghi: s.ghi, cb: s.cb, ref: s.ref, dc: !!s.dc }, nguon, than: t, hd, ra, canhBao, tuongTac, theoDoi, hdGhi };
   }
 
-  return { than, lieu, loTrinh, D };
+
+  // ---------- 5. Vancomycin chi tiết ----------
+  // Mô hình quần thể Matzke 1984: CL (mL/phút) = 3,66 + 0,689 × CrCl; Vd = 0,72 L/kg (CrCl > 60), 0,89 (10–60), 0,90 (< 10).
+  // Động học 1 ngăn, truyền ngắt quãng (Sawchuk-Zaske).
+  const r250 = x => Math.round(x / 250) * 250;
+  function vPop(crcl, can) {
+    const clMl = 3.66 + 0.689 * Math.max(0, crcl);
+    const vdkg = crcl > 60 ? 0.72 : crcl >= 10 ? 0.89 : 0.90;
+    const cl = clMl * 0.06, vd = vdkg * can, ke = cl / vd;
+    return { cl, vd, vdkg, ke, thalf: Math.LN2 / ke };
+  }
+  const tTruyen = dose => Math.max(1, dose / 1000); // ≥ 60 phút mỗi 1 g
+  function vSS(dose, tau, ke, vd) { // nồng độ đỉnh (cuối truyền) và đáy ở trạng thái ổn định
+    const ti = tTruyen(dose), k0 = dose / ti;
+    const cmax = k0 / (ke * vd) * (1 - Math.exp(-ke * ti)) / (1 - Math.exp(-ke * tau));
+    const cmin = cmax * Math.exp(-ke * (tau - ti));
+    return { cmax, cmin, ti };
+  }
+  const NHIEM = {
+    nang: { ten: 'Nặng: khuẩn huyết, VNTM, viêm phổi, viêm xương tủy, nhiễm khuẩn thần kinh trung ương, sốc', nap: 25, auc: [400, 600] },
+    vua: { ten: 'Không nặng: da mô mềm, nhiễm khuẩn khác ổn định', nap: 20, auc: [400, 600] },
+  };
+  function vKhoiDau(i) {
+    const can = +i.can, hd = i.trangThai === 'hd', ci = i.cachTruyen === 'lientuc';
+    const loai = NHIEM[i.nhiem] || NHIEM.nang;
+    const crcl = hd ? 5 : +i.crcl;
+    const p = vPop(crcl, can);
+    const o = { pop: p, loai, canhBao: [], hd, ci, crcl };
+    o.napMgkg = ci ? 20 : loai.nap;
+    o.nap = Math.min(3000, r250(o.napMgkg * can));
+    o.ssGio = 4.5 * p.thalf;
+    const target = 500;
+    if (hd) {
+      o.duyTri = { lo: Math.max(500, r250(7.5 * can)), hi: Math.min(1500, Math.ceil(10 * can / 250) * 250) };
+      o.mau = 'Đo nồng độ trước buổi lọc thứ 2 sau liều nạp (trước khi lọc), mục tiêu 15–20 mg/L; sau đó trước lọc mỗi tuần và sau mỗi lần đổi liều.';
+      return o;
+    }
+    if (ci) {
+      const css = 22.5, ngay = Math.min(4500, r250(css * p.cl * 24));
+      o.lienTuc = { css, ngay, mgGio: ngay / 24, aucDuDoan: ngay / p.cl };
+      o.mau = `Đo nồng độ bình nguyên (Css) sau khi bắt đầu truyền liên tục 24 giờ, mục tiêu 20–25 mg/L (AUC ≈ 24 × Css = 480–600). Đo lại 24 giờ sau mỗi lần đổi tốc độ, sau đó 2–3 lần/tuần (ví dụ ngày 4, ngày 7).`;
+      if (crcl < 30) o.canhBao.push('CrCl < 30: truyền liên tục khó đạt ổn định nhanh, nồng độ dễ tích lũy; đo Css ở 24 giờ và mỗi 24–48 giờ.');
+      return o;
+    }
+    // ngắt quãng: chọn khoảng cách cho đáy ≈ 10–15 mg/L, AUC ≈ 500
+    const ds = [];
+    for (const tau of [8, 12, 24, 36, 48]) {
+      const dose = r250(target * p.cl * tau / 24);
+      if (dose < 500 || dose > 2500 || dose * 24 / tau > 4500) continue;
+      const ss = vSS(dose, tau, p.ke, p.vd);
+      const auc = dose * 24 / tau / p.cl;
+      if (auc < 380 || auc > 650 || ss.cmax > 50) continue;
+      ds.push({ tau, dose, auc, ...ss, diem: Math.abs(ss.cmin - 12) + (tau === 8 ? 1.5 : 0) });
+    }
+    ds.sort((a, b) => a.diem - b.diem);
+    o.phacDo = ds[0] || null; o.khac = ds.slice(1, 3);
+    if (crcl < 20) o.canhBao.push('CrCl < 20 mL/phút không lọc máu: dùng liều nạp, đo nồng độ sau 24 giờ, chỉ nhắc liều khi nồng độ < 15–20 mg/L (liều theo nồng độ). Phác đồ dự đoán bên dưới chỉ để tham khảo.');
+    if (!o.phacDo) o.canhBao.push('Không tìm được phác đồ ngắt quãng hợp lý theo mô hình quần thể: liều theo nồng độ, hội chẩn dược lâm sàng.');
+    const ssh = o.ssGio, tau = o.phacDo ? o.phacDo.tau : 24;
+    const lieuThu = Math.max(3, Math.ceil(ssh / tau) + 1);
+    o.lieuDoMau = lieuThu;
+    o.mau = `Trạng thái ổn định (bình nguyên) sau khoảng ${Math.round(ssh)} giờ (≈ 4,5 × t½ = ${Math.round(p.thalf * 10) / 10} giờ). Đo 2 mẫu quanh liều thứ ${lieuThu}: đỉnh 1–2 giờ sau khi truyền xong, đáy ngay trước liều kế tiếp. Nhiễm khuẩn nặng: có thể đo sớm 24–48 giờ (ước tính kém chính xác hơn).`;
+    if (can / Math.pow((+i.cao || 170) / 100, 2) >= 30) o.canhBao.push('Béo phì: mô hình theo cân nặng thực có thể ước tính quá Vd; tổng liều ngày thường không quá 4,5 g; đo nồng độ sớm.');
+    return o;
+  }
+  function vPha(dose, duong) {
+    const max = duong === 'tt' ? 10 : 5; // mg/mL
+    const tui = [100, 250, 500];
+    const can = dose / max;
+    const the = tui.find(v => v >= can) || Math.ceil(can / 50) * 50;
+    const phut = Math.max(60, Math.ceil(dose / 10 / 15) * 15); // ≤ 10 mg/phút
+    return { lo500: Math.ceil(dose / 500), lo1g: Math.ceil(dose / 1000), the, nongDo: dose / the, phut, mlGio: the / (phut / 60) };
+  }
+  function vHaiMau(i) { // i: dose, tau, c1, t1, c2, t2 (giờ tính từ lúc BẮT ĐẦU truyền), muc
+    const dose = +i.dose, tau = +i.tau, ti = tTruyen(dose);
+    const c1 = +i.c1, c2 = +i.c2, t1 = +i.t1, t2 = +i.t2;
+    if (!(c1 > c2 && t2 > t1 && t1 >= ti)) return { loi: 'Cần đỉnh > đáy, giờ lấy đỉnh sau khi truyền xong, giờ lấy đáy sau giờ lấy đỉnh.' };
+    const ke = Math.log(c1 / c2) / (t2 - t1);
+    const cmax = c1 * Math.exp(ke * (t1 - ti)), cmin = c2 * Math.exp(-ke * (tau - t2));
+    const aucTau = ti * (cmax + cmin) / 2 + (cmax - cmin) / ke;
+    const auc = aucTau * 24 / tau;
+    const cl = dose * 24 / tau / auc, vd = cl / ke;
+    return Object.assign({ ke, thalf: Math.LN2 / ke, cmax, cmin, auc, cl, vd }, deXuat(cl, ke, vd, +i.muc || 500, auc));
+  }
+  function vMotMau(i) { // chỉ có đáy ở trạng thái ổn định + Vd quần thể
+    const dose = +i.dose, tau = +i.tau, cmin = +i.c2, crcl = +i.crcl, can = +i.can, ti = tTruyen(dose);
+    const vd = vPop(crcl, can).vd;
+    const f = ke => vSS(dose, tau, ke, vd).cmin - cmin;
+    let lo = 0.003, hi = 1.5;
+    if (f(lo) < 0 || f(hi) > 0) return { loi: 'Nồng độ đáy không phù hợp với liều đang dùng theo mô hình; cần đo 2 mẫu.' };
+    for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; f(m) > 0 ? lo = m : hi = m; }
+    const ke = (lo + hi) / 2, cl = ke * vd, auc = dose * 24 / tau / cl;
+    const ss = vSS(dose, tau, ke, vd);
+    return Object.assign({ ke, thalf: Math.LN2 / ke, cmax: ss.cmax, cmin, auc, cl, vd, uocTinh: true }, deXuat(cl, ke, vd, +i.muc || 500, auc));
+  }
+  function deXuat(cl, ke, vd, target, aucNay) {
+    const ds = [];
+    for (const tau of [8, 12, 24, 36, 48]) {
+      const dose = r250(target * cl * tau / 24);
+      if (dose < 250 || dose > 2500 || dose * 24 / tau > 4500) continue;
+      const ss = vSS(dose, tau, ke, vd), auc = dose * 24 / tau / cl;
+      if (ss.cmax > 50) continue;
+      ds.push({ tau, dose, auc, cmax: ss.cmax, cmin: ss.cmin, diem: Math.abs(auc - target) / 50 + Math.abs(ss.cmin - 12) / 4 });
+    }
+    ds.sort((a, b) => a.diem - b.diem);
+    let ket = aucNay < 400 ? 'AUC thấp hơn đích: tăng liều.' : aucNay > 600 ? 'AUC cao hơn đích: giảm liều (AUC > 800 hoặc creatinin tăng: tạm ngừng 1 liều, đo lại).' : 'AUC trong đích 400–600: giữ liều, đo lại mỗi tuần hoặc khi chức năng thận thay đổi.';
+    return { deXuat: ds.slice(0, 3), ket };
+  }
+  function vLienTuc(i) { // Css đo được, liều ngày hiện tại
+    const css = +i.css, ngay = +i.ngay;
+    const cl = ngay / 24 / css, auc = css * 24;
+    const moi = Math.min(4500, r250(22.5 * cl * 24));
+    const ket = css < 20 ? 'Css < 20 mg/L: tăng liều ngày.' : css > 25 ? (css > 30 ? 'Css > 30 mg/L: ngừng truyền 4–6 giờ (hoặc đến khi < 25), rồi chạy lại liều mới; kiểm creatinin.' : 'Css > 25 mg/L: giảm liều ngày.') : 'Css 20–25 mg/L: giữ tốc độ, đo lại sau 48–72 giờ.';
+    return { cl, auc, moi, mgGio: moi / 24, ket };
+  }
+  function vLocMau(i) {
+    const c = +i.truoc, lieu = +i.lieu;
+    if (c < 10) return { ket: 'Nồng độ trước lọc < 10 mg/L: cho thêm liều bổ sung ngay sau buổi lọc (ví dụ 500–750 mg) và tăng liều duy trì 250–500 mg.', moi: lieu + 500 };
+    if (c < 15) return { ket: 'Nồng độ trước lọc 10–14,9 mg/L: tăng liều sau lọc thêm 250 mg.', moi: lieu + 250 };
+    if (c <= 20) return { ket: 'Nồng độ trước lọc 15–20 mg/L: giữ liều.', moi: lieu };
+    if (c <= 25) return { ket: 'Nồng độ trước lọc 20,1–25 mg/L: giảm liều sau lọc 250 mg.', moi: Math.max(250, lieu - 250) };
+    return { ket: 'Nồng độ trước lọc > 25 mg/L: không cho liều sau buổi lọc này, đo lại trước buổi lọc sau.', moi: 0 };
+  }
+  const VANCO = { vPop, vSS, vKhoiDau, vPha, vHaiMau, vMotMau, vLienTuc, vLocMau, NHIEM };
+
+  return { than, lieu, loTrinh, D, VANCO };
 });

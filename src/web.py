@@ -4,7 +4,7 @@ import re, json, html, pathlib, shutil
 import build as B
 import export
 ROOT = B.ROOT; OUT = ROOT/'web'; OUT.mkdir(exist_ok=True)
-CACHE = 'sotay-khangsinh-v1'
+CACHE = 'sotay-khangsinh-v2'
 VAR = {k: f'var(--{k})' for k in ['navy2', 'A', 'B', 'C', 'D', 'E', 'F']}
 css = (ROOT/'web.css').read_text()
 css += '''
@@ -20,6 +20,7 @@ css += '''
 .paper tr.grp td{background:var(--hi)!important;font-weight:800;color:var(--c);font-size:.9em}
 .gotool{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 12px;padding:0 16px;border-radius:10px;background:var(--F);color:#fff;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:15px}
 /* ---- công cụ tính ---- */
+.view .paper{--card:#fff;--ln:#d5dbe3;--mut:#5b6675;--hi:#e8eef6;--gh:#16324f;--ink:#1b2430;--bg:#f4f6f9;color-scheme:light}
 .tool{display:grid;gap:14px}
 .tool fieldset{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:0;background:var(--card)}
 .tool legend{font-weight:800;color:var(--gh);padding:0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
@@ -57,6 +58,10 @@ css += '''
 .out .wa{background:#fdecea;color:#7a1712!important;border-left:5px solid #b3261e;border-radius:10px;padding:10px 12px;margin:8px 0}
 .out .in{background:#fff8e6;color:#5c4300!important;border-left:5px solid #e0a100;border-radius:10px;padding:10px 12px;margin:8px 0}
 .out ul{margin:6px 0;padding-left:20px}
+.vtabs{display:flex;gap:6px;margin:0 0 12px;border-bottom:2px solid var(--ln)}
+.vtabs button{flex:1;min-height:46px;border:0;background:none;color:var(--mut);font-weight:700;font-size:15px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.vtabs button[aria-selected=true]{color:var(--F);border-bottom-color:var(--F)}
+#vtool [hidden]{display:none!important}
 .out .disc{font-size:13px;color:var(--mut);margin-top:10px}
 .out sup a{color:var(--A);font-weight:700}
 @media print{.top,.side,.tool,.pn2,.fz,.crumb{display:none!important}.out .card{break-inside:avoid}}
@@ -104,6 +109,57 @@ TOOL = '''<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>G�
 </form>
 <div class="out" id="t-out" aria-live="polite"></div>'''
 
+
+VTOOL = '''<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>Tính theo mô hình quần thể và nồng độ đo được, cho người lớn. Kiểm lại với dược lâm sàng. Dữ liệu chỉ xử lý trên máy anh.</div>
+<div id="vtool">
+<div class="vtabs" role="tablist"><button type="button" role="tab" data-vtab="vp1" aria-selected="true">1 · Liều khởi đầu</button><button type="button" role="tab" data-vtab="vp2" aria-selected="false">2 · Hiệu chỉnh theo nồng độ</button></div>
+<div class="vpane" id="vp1"><form class="tool" autocomplete="off" onsubmit="return false">
+<fieldset><legend>Bệnh nhân</legend><div class="g">
+<label class="f">Tuổi (năm)<input type="number" id="v-tuoi" min="18" max="110" inputmode="numeric" placeholder="65"></label>
+<div class="f"><span style="font-size:14px;font-weight:600">Giới</span><div class="seg"><label><input type="radio" name="vgioi" value="nam" checked>Nam</label><label><input type="radio" name="vgioi" value="nu">Nữ</label></div></div>
+<label class="f">Cân nặng (kg)<input type="number" id="v-can" min="25" max="250" step="0.1" inputmode="decimal" placeholder="60"></label>
+<label class="f">Chiều cao (cm)<input type="number" id="v-cao" min="120" max="220" inputmode="numeric" placeholder="160"></label>
+</div></fieldset>
+<fieldset><legend>Thận</legend><div class="g">
+<label class="f">Tình trạng thận<select id="v-tt"><option value="thuong">Không bệnh thận mạn / chưa rõ</option><option value="ckd">Bệnh thận mạn chưa lọc máu</option><option value="hd">Lọc máu chu kỳ (HD 3 lần/tuần)</option></select></label>
+<label class="f" id="vw-cr">Creatinin máu<span class="row"><input type="number" id="v-cr" min="10" step="0.01" inputmode="decimal" placeholder="120"><select id="v-dv"><option value="umol">µmol/L</option><option value="mgdl">mg/dL</option></select></span></label>
+<label class="f" id="vw-crcl" hidden>CrCl (mL/phút)<input type="number" id="v-crcl" min="1" max="250" inputmode="numeric" placeholder="50"></label>
+</div>
+<label class="ck" id="vw-nhap" style="margin-top:10px"><input type="checkbox" id="v-nhapcrcl">Tôi đã có CrCl, nhập trực tiếp</label></fieldset>
+<fieldset><legend>Nhiễm khuẩn và cách dùng</legend><div class="g">
+<label class="f">Tình trạng nhiễm khuẩn<select id="v-nhiem"><option value="nang">Nặng: khuẩn huyết, VNTM, viêm phổi, xương khớp, TKTW, sốc</option><option value="vua">Không nặng: da mô mềm, nhiễm khuẩn khu trú</option></select></label>
+<label class="f">Cách truyền<select id="v-ct"><option value="ngatquang">Ngắt quãng (mỗi 8–48 giờ)</option><option value="lientuc">Liên tục 24 giờ</option></select></label>
+<label class="f">Đường truyền<select id="v-duong"><option value="nv">Ngoại vi (≤ 5 mg/mL)</option><option value="tt">Tĩnh mạch trung tâm (≤ 10 mg/mL)</option></select></label>
+</div></fieldset>
+<div class="acts"><button class="go" id="v-go" type="button">Tính liều khởi đầu</button></div>
+</form><div class="out" id="v-out1" aria-live="polite"></div></div>
+<div class="vpane" id="vp2" hidden><form class="tool" autocomplete="off" onsubmit="return false">
+<fieldset><legend>Kết quả nồng độ</legend>
+<label class="f">Loại mẫu<select id="h-mode"><option value="hai">2 mẫu (đỉnh + đáy) cùng 1 liều: chính xác nhất</option><option value="mot">1 mẫu đáy (ước tính, cần tính liều khởi đầu trước)</option><option value="lt">Truyền liên tục: Css</option><option value="hd">Lọc máu chu kỳ: nồng độ trước lọc</option></select></label>
+<div class="g" data-m="hai mot" style="margin-top:10px">
+<label class="f">Liều đang dùng (mg)<input type="number" id="h-dose" min="250" max="3000" step="250" inputmode="numeric" placeholder="1000"></label>
+<label class="f">Mỗi (giờ)<input type="number" id="h-tau" min="6" max="72" inputmode="numeric" placeholder="12"></label>
+</div>
+<div class="g" data-m="hai" style="margin-top:10px">
+<label class="f">Nồng độ 1 (mg/L)<input type="number" id="h-c1" step="0.1" inputmode="decimal" placeholder="32"></label>
+<label class="f">Lấy lúc (giờ từ khi bắt đầu truyền)<input type="number" id="h-t1" step="0.25" inputmode="decimal" placeholder="2"></label>
+</div>
+<div class="g" data-m="hai mot" style="margin-top:10px">
+<label class="f"><span data-m="hai">Nồng độ 2 (mg/L)</span><span data-m="mot">Nồng độ đáy (mg/L)</span><input type="number" id="h-c2" step="0.1" inputmode="decimal" placeholder="12"></label>
+<label class="f">Lấy lúc (giờ từ khi bắt đầu truyền)<input type="number" id="h-t2" step="0.25" inputmode="decimal" placeholder="11.5"></label>
+</div>
+<p class="hint" data-m="hai mot">Mốc giờ tính từ lúc <b>bắt đầu</b> truyền liều đó. Ví dụ liều 8 giờ sáng, truyền 1 giờ, lấy mẫu 10 giờ → 2; mẫu đáy 30 phút trước liều 20 giờ → 11,5.</p>
+<div class="g" data-m="lt" style="margin-top:10px">
+<label class="f">Css đo được (mg/L)<input type="number" id="h-css" step="0.1" inputmode="decimal" placeholder="18"></label>
+<label class="f">Liều đang truyền (mg/24 giờ)<input type="number" id="h-ngay" step="50" inputmode="numeric" placeholder="2000"></label>
+</div>
+<div class="g" data-m="hd" style="margin-top:10px">
+<label class="f">Nồng độ trước lọc (mg/L)<input type="number" id="h-truoc" step="0.1" inputmode="decimal" placeholder="16"></label>
+<label class="f">Liều sau lọc đang dùng (mg)<input type="number" id="h-hdlieu" step="250" inputmode="numeric" placeholder="750"></label>
+</div></fieldset>
+<div class="acts"><button class="go" id="h-go" type="button">Tính hiệu chỉnh</button></div>
+</form><div class="out" id="v-out2" aria-live="polite"></div></div>
+</div>'''
 opts = ''
 for sec in 'BCD':
     opts += f'<optgroup label="{html.escape(B.SECS[sec][0])}">' + ''.join(f'<option value="{s["id"]}">{html.escape(s["ten"])}</option>' for s in B.SYN if s['sec'] == sec) + '</optgroup>'
@@ -116,6 +172,8 @@ for p in B.P:
         body = f'<button class="gotool" data-hc="{p["id"]}" type="button">Tính lộ trình cho bệnh nhân →</button>' + B.sub(B.syn_html(B.SYNMAP[p['id']], web=True))
     if p['id'] == 'cong-cu':
         body = TOOL + '<h2 style="margin-top:28px">Cách công cụ tính</h2>' + body
+    if p['id'] == 'vanco-1':
+        body = VTOOL + '<h2 style="margin-top:28px">Nguyên tắc và bảng tính sẵn</h2>' + body
     body = re.sub(r'(<table class="t[^"]*".*?</table>)', r'<div class="scroll">\1</div>', body, flags=re.S)
     add_view(p['id'], p['sec'], p['title'], body, B.pno[p['id']])
 refs = '<ol class="ref">' + ''.join(B.ref_items(B.order)) + '</ol>'
@@ -139,7 +197,7 @@ for s in 'MABCDE':
 quick = [('cong-cu', 'Tính lộ trình', 'Cân nặng, creatinin, hội chứng → thuốc, liều', 'E'), ('nkh', 'Nhiễm khuẩn huyết', 'Giờ đầu, phổ rộng', 'B'),
  ('cap', 'Viêm phổi cộng đồng', 'Beta-lactam + macrolide', 'B'), ('hap', 'Viêm phổi bệnh viện', 'Pseudomonas, MRSA', 'B'),
  ('cuti', 'Tiết niệu có biến chứng', '7 ngày, ESBL', 'B'), ('cied-tui', 'Nhiễm khuẩn ổ máy', 'Rút toàn bộ hệ thống', 'C'),
- ('ie-tu-nhien', 'Viêm nội tâm mạc', 'Kinh nghiệm, ESC 2023', 'C'), ('du-phong', 'Dự phòng cấy máy, TAVI', 'Cefazolin liều đơn', 'C'),
+ ('vanco-1', 'Vancomycin', 'Liều theo AUC, pha, nồng độ', 'E'), ('ie-tu-nhien', 'Viêm nội tâm mạc', 'Kinh nghiệm, ESC 2023', 'C'), ('du-phong', 'Dự phòng cấy máy, TAVI', 'Cefazolin liều đơn', 'C'),
  ('bang-ckd-1', 'Liều theo CrCl', 'Bệnh thận mạn chưa lọc máu', 'D'), ('bang-hd-1', 'Liều khi lọc máu', 'Cho sau lọc', 'D'),
  ('tuong-tac', 'Tương tác tim mạch', 'QT, DOAC, ticagrelor, statin', 'E'), ('a-khang-thuoc', 'Vi khuẩn đa kháng', 'ESBL, CRE, CRAB, MRSA', 'A')]
 qg = ''.join(f'<a class="q" href="#{i}" style="border-top-color:{VAR[B.SECS[s][1]]}"><b>{t}</b><span>{d}</span></a>' for i, t, d, s in quick)
@@ -167,7 +225,8 @@ DATA = export.data()
 RN = B.RN
 eng = (ROOT/'engine.js').read_text()
 ui = (ROOT/'ui.js').read_text()
-tooljs = 'window.KSDATA=' + json.dumps(DATA, ensure_ascii=False) + ';window.KSRN=' + json.dumps(RN) + ';\n' + eng + '\n' + ui
+vui = (ROOT/'vui.js').read_text()
+tooljs = 'window.KSDATA=' + json.dumps(DATA, ensure_ascii=False) + ';window.KSRN=' + json.dumps(RN) + ';\n' + eng + '\n' + ui + '\n' + vui
 
 page = f'''<!DOCTYPE html>
 <html lang="vi"><head>

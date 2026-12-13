@@ -83,6 +83,20 @@ def chunks(lst, sizes):
 ckd_parts = chunks(VISIBLE, CKD_CHUNK)
 hd_parts = chunks(VISIBLE, HD_CHUNK)
 
+# ---------------- bảng vancomycin sinh bằng engine.js (cùng code với web) ----------------
+import subprocess, json as _json
+def _node(js):
+    return _json.loads(subprocess.check_output(['node', '-e', "const KS=require('./engine.js')(require('./data.json'));" + js], cwd=ROOT))
+_W = [50, 60, 70, 80, 90]; _C = [100, 75, 50, 35, 25, 15]
+_tab = _node("const V=KS.VANCO,o=[];for(const w of %s){const r=[];for(const c of %s){const k=V.vKhoiDau({can:w,cao:165,crcl:c,trangThai:'thuong',nhiem:'nang'});r.push(c<20?'theo nồng độ':(k.phacDo?k.phacDo.dose.toLocaleString('de-DE')+' mg mỗi '+k.phacDo.tau+' giờ':'theo nồng độ'))}o.push([w,Math.min(3000,Math.round(25*w/250)*250),r])}console.log(JSON.stringify(o))" % (_W, _C))
+VANCO_BANG = '<table class="t dose"><tr><th>Cân nặng</th><th>Liều nạp</th>' + ''.join(f'<th>CrCl {c}</th>' for c in _C) + '</tr>' + ''.join(
+    f'<tr><td>{w} kg</td><td>{n:,} mg</td>'.replace(',', '.') + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for w, n, r in _tab) + '</table>'
+_pha = _node("const V=KS.VANCO;console.log(JSON.stringify([500,750,1000,1250,1500,1750,2000,2500].map(d=>[d,V.vPha(d,'nv'),V.vPha(d,'tt')])))")
+VANCO_PHA = '<table class="t dose"><tr><th>Liều</th><th>Ngoại vi: thể tích</th><th>Thời gian</th><th>mL/giờ</th><th>Trung tâm: thể tích</th><th>mL/giờ</th></tr>' + ''.join(
+    f'<tr><td>{d:,} mg</td><td>{a["the"]} mL</td><td>{a["phut"]} phút</td><td>{round(a["mlGio"])}</td><td>{b["the"]} mL</td><td>{round(b["mlGio"])}</td></tr>'.replace(',', '.') for d, a, b in _pha) + '</table>'
+for _p in c0.P:
+    _p['html'] = _p['html'].replace('__VANCO_BANG__', VANCO_BANG).replace('__VANCO_PHA__', VANCO_PHA)
+
 # ---------------- thứ tự trang ----------------
 def pg(id):
     return next(p for p in c0.P if p['id'] == id)
@@ -91,7 +105,7 @@ ORDER = (['cach-dung','a-nguyen-tac','a-pkpd','a-di-ung','a-khang-thuoc','a-tdm'
          ['c-tong-quan','du-phong','ie-du-phong','ie-tu-nhien','ie-nhan-tao','c-ie-dich','cied-tui','cied-day','cho-choc','graft'] +
          ['d-uoc-tinh','d-nguyen-tac'] + [f'bang-ckd-{i+1}' for i in range(len(ckd_parts))] +
          ['d-hd'] + [f'bang-hd-{i+1}' for i in range(len(hd_parts))] + ['cath-hd','d-than-doc','d-pd-crrt'] +
-         ['cong-cu','tuong-tac','tuong-tac-2'])
+         ['cong-cu','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2'])
 P = []
 for id in ORDER:
     if id in SYNMAP:

@@ -286,3 +286,52 @@ page('E', 'cong-cu', 'Công cụ tính lộ trình kháng sinh', '''
 <p class="small">Nữ 75 tuổi, 50 kg, cao 155 cm, creatinin 150 µmol/L (1,70 mg/dL), viêm phổi bệnh viện, nguy cơ MRSA. IBW = 45,5 + 0,91 × 2,6 = 47,9 kg; 50 kg ≤ 120% IBW nên dùng IBW. CrCl = 65 × 47,9 ÷ (72 × 1,70) × 0,85 ≈ 21,6 mL/phút; eGFR ≈ 31. Kết quả: piperacillin-tazobactam 3,375 g mỗi 6 giờ + vancomycin nạp 1.250 mg, duy trì 750 mg mỗi 24 giờ, chỉnh theo AUC.</p>
 <div class="box warn"><span class="lab">Giới hạn</span>Không dùng cho trẻ em, thai kỳ, PD, CRRT, ECMO, xơ gan nặng, tổn thương thận cấp đang diễn tiến (chỉ cảnh báo). Kết quả là gợi ý ban đầu: đối chiếu kháng sinh đồ, phác đồ bệnh viện và đánh giá lại sau 48–72 giờ.</div>
 ''')
+
+# =============================== Vancomycin chi tiết ===============================
+page('E', 'vanco-1', 'Vancomycin (1): liều khởi đầu theo AUC', '''
+<div class="box key"><span class="lab">Bốn bước</span>
+<div class="num"><span class="n">1</span><div><b>Xác định mức nặng</b>. Nặng (khuẩn huyết, VNTM, viêm phổi, viêm xương tủy, thần kinh trung ương, sốc): đích AUC₂₄ 400–600 mg·h/L, liều nạp 25 mg/kg (20–35). Không nặng: nạp 20 mg/kg[[RYBAK20]].</div></div>
+<div class="num"><span class="n">2</span><div><b>Liều nạp</b> theo cân nặng thực, tối đa 3 g, cho ngay, không chỉnh theo thận.</div></div>
+<div class="num"><span class="n">3</span><div><b>Ước tính động học</b> (mô hình Matzke): CL (L/giờ) = (3,66 + 0,689 × CrCl) × 0,06; Vd = 0,72 L/kg (CrCl &gt; 60), 0,89 (10–60), 0,90 (&lt; 10); ke = CL/Vd; t½ = 0,693/ke[[MATZKE84]].</div></div>
+<div class="num"><span class="n">4</span><div><b>Liều duy trì</b> = AUC đích × CL × τ/24, làm tròn 250 mg; chọn khoảng cách τ để đáy dự đoán khoảng 10–15 mg/L, tổng liều ngày ≤ 4,5 g.</div></div></div>
+<p class="small">Bảng tính sẵn (nhiễm khuẩn nặng, đích AUC 500, truyền ngắt quãng; sinh bằng chính code của công cụ web). Ô ghi “theo nồng độ”: chỉ nạp rồi nhắc liều khi nồng độ &lt; 15–20 mg/L.</p>
+__VANCO_BANG__
+<div class="box warn"><span class="lab">Không dùng bảng khi</span>Creatinin đang thay đổi, béo phì nặng (BMI ≥ 40), CRRT, ECMO, bỏng: liều nạp rồi đo nồng độ sớm 24 giờ, hội chẩn dược lâm sàng.</div>
+''')
+
+page('E', 'vanco-2', 'Vancomycin (2): pha & truyền', '''
+<table class="t plain">
+<tr><td style="width:30%"><b>Hoàn nguyên</b></td><td>Lọ 500 mg + 10 mL nước cất pha tiêm; lọ 1 g + 20 mL (50 mg/mL). Lắc đến tan hoàn toàn.</td></tr>
+<tr><td><b>Dung môi pha loãng</b></td><td>NaCl 0,9% hoặc glucose 5%.</td></tr>
+<tr><td><b>Nồng độ tối đa</b></td><td>Đường ngoại vi ≤ 5 mg/mL. Đường trung tâm, bệnh nhân hạn chế dịch (suy tim, lọc máu) đến 10 mg/mL (tăng nguy cơ viêm tĩnh mạch và phản ứng truyền)[[LABEL]].</td></tr>
+<tr><td><b>Tốc độ</b></td><td>≤ 10 mg/phút: tối thiểu 60 phút mỗi 1 g (1,5 g ≥ 90 phút; 2 g ≥ 120 phút).</td></tr>
+<tr><td><b>Ổn định</b></td><td>Theo tờ hướng dẫn chế phẩm tại bệnh viện; thông thường dùng trong 24 giờ sau pha <span class="ck">ĐỐI CHIẾU</span>.</td></tr></table>
+__VANCO_PHA__
+<div class="box warn"><span class="lab">Phản ứng truyền (trước gọi là “hội chứng người đỏ”)</span>Đỏ bừng mặt cổ thân trên, ngứa, có thể tụt huyết áp, do truyền nhanh gây giải phóng histamin, không phải dị ứng. Xử trí: ngừng truyền, kháng histamin H1, truyền lại chậm hơn (≥ 2 giờ mỗi 1 g); lần sau dùng kháng histamin trước truyền. Phân biệt với phản vệ thật (khó thở, phù thanh quản, mày đay toàn thân).</div>
+<div class="box note"><span class="lab">Tương kỵ</span>Không truyền chung đường hoặc chạc chữ Y với beta-lactam (ceftazidime, ceftriaxone, cefepime, piperacillin-tazobactam ở nồng độ cao), furosemide, heparin nồng độ cao: dùng đường riêng hoặc tráng ống trước và sau[[RYBAK20]] <span class="ck">ĐỐI CHIẾU</span> bảng tương kỵ khoa Dược.</div>
+''')
+
+page('E', 'vanco-3', 'Vancomycin (3): đo nồng độ & hiệu chỉnh', '''
+<div class="box key"><span class="lab">Khi nào lấy mẫu</span><ul>
+<li><b>Trạng thái ổn định (nồng độ bình nguyên)</b> đạt sau khoảng 4–5 t½. Thận bình thường: quanh liều thứ 4 (ngày 2). CrCl 20–40: t½ 20–35 giờ, bình nguyên sau 4–6 ngày. Công cụ web tính sẵn liều thứ mấy nên lấy mẫu.</li>
+<li>Nhiễm khuẩn nặng: bắt đầu theo dõi trong 24–48 giờ, không chờ bình nguyên[[RYBAK20]].</li>
+<li>Đo lại: sau mỗi lần đổi liều (khi đạt bình nguyên mới), creatinin tăng ≥ 0,3 mg/dL hoặc ≥ 50%, mỗi tuần nếu ổn định.</li></ul></div>
+<h3>A. Hai mẫu (đỉnh + đáy cùng một khoảng liều): chính xác nhất khi không có phần mềm Bayes</h3>
+<p class="small">Đỉnh: 1–2 giờ sau khi truyền xong. Đáy: trong 30 phút trước liều kế tiếp. Ghi chính xác giờ bắt đầu truyền, giờ lấy mẫu.<br>
+ke = ln(C1/C2) ÷ (t2 − t1) · Cmax = C1 × e<sup>ke(t1 − tinf)</sup> · Cmin = C2 × e<sup>−ke(τ − t2)</sup><br>
+AUC<sub>τ</sub> = tinf × (Cmax + Cmin)/2 + (Cmax − Cmin)/ke · AUC₂₄ = AUC<sub>τ</sub> × 24/τ · CL = liều ngày ÷ AUC₂₄<br>
+Liều mới = AUC đích × CL × τ/24[[SAWCHUK76]].</p>
+<h3>B. Chỉ có nồng độ đáy</h3>
+<p class="small">Dùng Vd quần thể và đáy ở bình nguyên để giải ke, rồi tính AUC như trên. Kém chính xác hơn; đáy 10–15 mg/L thường tương ứng AUC 400–600 khi khoảng liều 12 giờ, nhưng không dùng đáy đơn thuần cho nhiễm khuẩn nặng.</p>
+<h3>C. Truyền liên tục</h3>
+<p class="small">Nạp 15–20 mg/kg, sau đó truyền liên tục 30–40 mg/kg/ngày (đến 60 mg/kg). Đo <b>nồng độ bình nguyên (Css)</b> sau 24 giờ truyền (đã có liều nạp), lặp lại 2–3 lần/tuần vì Css còn tăng nếu t½ dài; mục tiêu 20–25 mg/L; AUC₂₄ = 24 × Css. Liều ngày mới = liều ngày cũ × Css đích ÷ Css đo[[RYBAK20]]. Hợp với bệnh nhân hồi sức, cần đạt đích nhanh, ít phải canh giờ lấy mẫu.</p>
+<h3>D. Lọc máu chu kỳ (nồng độ trước lọc)</h3>
+<table class="t">
+<tr><th style="width:36%">Trước lọc (mg/L)</th><th>Liều sau buổi lọc này <span class="ck">ĐỐI CHIẾU</span></th></tr>
+<tr><td>&lt; 10</td><td>Thêm 500–750 mg, tăng liều duy trì 250–500 mg</td></tr>
+<tr><td>10–14,9</td><td>Tăng 250 mg</td></tr>
+<tr><td>15–20</td><td>Giữ liều</td></tr>
+<tr><td>20,1–25</td><td>Giảm 250 mg</td></tr>
+<tr><td>&gt; 25</td><td>Không cho liều, đo lại buổi sau</td></tr></table>
+<div class="box warn"><span class="lab">Độc thận</span>Creatinin tăng ≥ 0,5 mg/dL (44 µmol/L) hoặc ≥ 50% ở 2 lần đo liên tiếp: nghĩ độc thận do vancomycin; đo nồng độ, giảm liều hoặc đổi linezolid/daptomycin tùy ổ nhiễm. Công thức máu mỗi tuần nếu dùng &gt; 7 ngày (giảm bạch cầu).</div>
+''')
