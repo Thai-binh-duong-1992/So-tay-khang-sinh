@@ -472,3 +472,71 @@ page('B', 'virus-2', 'Kháng virus: COVID-19 & thuốc tim mạch', '''
 <tr><td>Warfarin, digoxin, chẹn kênh canxi</td><td>INR dao động; tăng digoxin; tăng amlodipine, nifedipine: theo dõi, giảm liều.</td></tr></table>
 <div class="box key"><span class="lab">Bệnh nhân sau can thiệp mạch vành đang dùng ticagrelor hoặc clopidogrel</span>Ưu tiên <b>remdesivir</b> hoặc <b>molnupiravir</b> thay vì nirmatrelvir/ritonavir. Tra thêm công cụ tương tác COVID-19 của Đại học Liverpool trước khi kê.</div>
 ''')
+
+# =============================== Tim mạch can thiệp: S. aureus, sốt sau thủ thuật, tương kỵ, ECMO ===============================
+page('C', 'sab', 'Khuẩn huyết S. aureus: bộ việc bắt buộc', '''
+<div class="box warn"><span class="lab">Một bộ cấy máu mọc S. aureus là nhiễm khuẩn thật</span>Không coi là nhiễm bẩn. Tử vong 20–30%; VNTM gặp ở 14–28% khi làm siêu âm qua thực quản[[HOLLAND14]].</div>
+<div class="ckl"><ul>
+<li><b>Hội chẩn truyền nhiễm</b> (hoặc dược lâm sàng) trong 24–48 giờ.</li>
+<li><b>Cấy máu lại</b> 2 bộ mỗi 24–48 giờ đến khi âm. Ngày âm đầu tiên là ngày 1 của liệu trình.</li>
+<li><b>Siêu âm tim cho mọi bệnh nhân</b>. Qua thực quản khi có: thiết bị trong tim (máy tạo nhịp, ICD, van nhân tạo, TAVI), lọc máu, cấy máu còn dương sau 72–96 giờ, mắc ở cộng đồng, ổ di bệnh, dấu hiệu VNTM. Thiếu hết các yếu tố này: siêu âm qua thành ngực có thể đủ[[HOLLAND14,ESCIE23]].</li>
+<li><b>Kiểm soát ổ</b>: rút catheter tĩnh mạch trung tâm, catheter lọc máu tạm, đường truyền ngoại vi viêm; dẫn lưu áp xe; khám vị trí chọc mạch, túi máy.</li>
+<li><b>Có máy tạo nhịp, ICD</b>: siêu âm qua thực quản bắt buộc; nhiễm thiết bị hoặc khuẩn huyết dai dẳng: rút toàn bộ hệ thống ({{cied-day}})[[EHRA20]].</li>
+<li><b>Thuốc đúng</b>: MSSA → cefazolin hoặc oxacillin (tốt hơn vancomycin); MRSA → vancomycin theo AUC ({{vanco-1}}) hoặc daptomycin. Không thêm gentamicin, không thêm rifampicin thường quy (trừ van nhân tạo).</li>
+<li><b>Tìm ổ di bệnh</b>: đau lưng (viêm đĩa đệm, áp xe ngoài màng cứng), khớp, phổi, lách, thận; khám đáy mắt khi nghi.</li></ul></div>
+<table class="t">
+<tr><th style="width:36%">Thời gian điều trị</th><th>Điều kiện[[IDSAMRSA11]]</th></tr>
+<tr><td><b>≥ 14 ngày</b> TM (không biến chứng)</td><td>Đủ cả 5: loại trừ VNTM; không có thiết bị, mảnh ghép; cấy máu lại âm trong 2–4 ngày; hết sốt trong 72 giờ; không ổ di bệnh. Đã rút catheter nguồn.</td></tr>
+<tr><td><b>4–6 tuần</b> (có biến chứng)</td><td>Thiếu một trong các điều kiện trên; VNTM, viêm xương tủy, mảnh ghép mạch máu: theo trang hội chứng tương ứng.</td></tr></table>
+<div class="box note"><span class="lab">Bệnh nhân lọc máu</span>Cefazolin 2 g sau mỗi buổi lọc (3 g trước khoảng nghỉ 72 giờ) cho MSSA, xếp lịch bằng công cụ {{d-lich}}. Catheter lọc máu có đường hầm: thường phải rút hoặc thay.</div>
+''')
+
+page('C', 'sot-sau-tt', 'Sốt sau thủ thuật tim mạch can thiệp', '''
+<div class="flow">
+<div class="fb fill"><span class="time">1</span><b>Đo lại nhiệt độ đúng cách</b>: nhiệt độ trung tâm (bàng quang, thực quản) hoặc miệng, hậu môn; không dựa vào nhiệt kế nách, trán[[SCCMFEVER23]]. Sốt: ≥ 38,3 °C.</div><div class="arr">▼</div>
+<div class="fb soft"><span class="time">2</span><b>Có dấu hiệu nặng không?</b> Tụt huyết áp, lactat tăng, rối loạn tri giác, rét run: cấy máu 2 bộ rồi kháng sinh kinh nghiệm trong 1 giờ ({{nkh}}).</div><div class="arr">▼</div>
+<div class="fb soft"><span class="time">3</span><b>Khám từ đầu đến chân, theo mốc thời gian</b> (bảng dưới): vị trí chọc mạch, túi máy, catheter, ống thông tiểu, phổi, bụng, da, bắp chân.</div><div class="arr">▼</div>
+<div class="fb soft"><span class="time">4</span><b>Xét nghiệm có mục tiêu</b>: công thức máu, CRP, procalcitonin, cấy máu 2 bộ khi ≥ 38,3 °C hoặc rét run; tổng phân tích nước tiểu, X-quang ngực, siêu âm vị trí chọc, siêu âm tim theo nghi ngờ.</div><div class="arr">▼</div>
+<div class="fb fill"><span class="time">5</span><b>Ổn định, chưa thấy ổ nhiễm</b>: theo dõi, chưa dùng kháng sinh trong 24–48 giờ đầu; đánh giá lại khi có kết quả cấy.</div></div>
+<table class="t">
+<tr><th style="width:18%">Thời điểm</th><th style="width:38%">Không do nhiễm khuẩn</th><th>Do nhiễm khuẩn</th></tr>
+<tr><td>&lt; 48 giờ</td><td>Phản ứng viêm sau thủ thuật (TAVI, cấy máy, thủ thuật dài), phản ứng thuốc cản quang, truyền máu, xẹp phổi, sốt do thuốc</td><td>Hít sặc sau ngừng tim, đặt nội khí quản; nhiễm khuẩn đường truyền đặt cấp cứu</td></tr>
+<tr><td>3–7 ngày</td><td>Huyết khối tĩnh mạch sâu, tụ máu, giả phình vị trí chọc; viêm màng ngoài tim; HIT (tiểu cầu giảm &gt; 50% ngày 5–10)</td><td>Nhiễm khuẩn catheter, tiết niệu (ống thông), viêm phổi bệnh viện, nhiễm khuẩn vị trí chọc, C. difficile</td></tr>
+<tr><td>&gt; 1 tuần</td><td>Tắc mạch cholesterol (mạng xanh tím, tăng bạch cầu ái toan, suy thận), hội chứng sau mở màng ngoài tim, sốt do thuốc (beta-lactam, heparin)</td><td>Nhiễm khuẩn túi máy, dây điện cực, VNTM van nhân tạo sớm, mảnh ghép, stent nhiễm khuẩn ({{cied-tui}}, {{ie-nhan-tao}})</td></tr></table>
+<div class="box warn"><span class="lab">Không bỏ sót</span>S. aureus trong máu sau thủ thuật: luôn coi là thật ({{sab}}). Sốt sau cấy máy kèm đau, nóng túi máy: không chọc hút túi máy.</div>
+''')
+
+page('E', 'tuong-ky', 'Tương kỵ khi truyền chung đường với thuốc tim mạch', '''
+<div class="box warn"><span class="lab">Nguyên tắc <span class="ck">ĐỐI CHIẾU</span></span>Tương hợp phụ thuộc nồng độ, dung môi, biệt dược. Mặc định: <b>kháng sinh chạy đường riêng</b> (lumen riêng của catheter nhiều nòng). Chỉ chạy chung chạc ba (Y-site) khi đã tra Stabilis hoặc hỏi dược lâm sàng[[STABILIS,LABEL]].</div>
+<table class="t tt">
+<tr><th style="width:24%">Thuốc tim mạch</th><th>Đã ghi nhận tương kỵ với (không chạy chung)</th></tr>
+<tr><td>Amiodarone</td><td>Heparin, cefazolin, ceftazidime, piperacillin-tazobactam, ampicillin-sulbactam, furosemide, natri bicarbonat. Chỉ pha amiodarone trong G5%.</td></tr>
+<tr><td>Heparin</td><td>Gentamicin, amikacin, vancomycin (nồng độ cao), ciprofloxacin, amiodarone, dobutamine.</td></tr>
+<tr><td>Dobutamine</td><td>Dung dịch kiềm (natri bicarbonat, aciclovir), furosemide, heparin.</td></tr>
+<tr><td>Noradrenaline</td><td>Dung dịch kiềm (natri bicarbonat, aciclovir). Ít tương kỵ với kháng sinh thường dùng nhưng không chạy chung với thuốc tiêm nhanh (bolus đẩy noradrenaline vào người).</td></tr>
+<tr><td>Furosemide</td><td>Ciprofloxacin, amiodarone, dobutamine, midazolam.</td></tr></table>
+<table class="t tt">
+<tr><th style="width:24%">Kháng sinh</th><th>Lưu ý riêng</th></tr>
+<tr><td>Ceftriaxone</td><td>Không chung dây với dịch có canxi (Ringer lactat, calci gluconat).</td></tr>
+<tr><td>Vancomycin</td><td>Tương kỵ piperacillin-tazobactam, nhiều beta-lactam ở nồng độ cao: chạy đường riêng hoặc tráng dây.</td></tr>
+<tr><td>Aminoglycoside</td><td>Không trộn chung với beta-lactam (bất hoạt lẫn nhau), heparin.</td></tr>
+<tr><td>Aciclovir, TMP-SMX</td><td>pH kiềm hoặc dễ tủa: luôn đường riêng.</td></tr>
+<tr><td>Amphotericin B</td><td>Chỉ G5%, không chung dây với bất kỳ thuốc nào.</td></tr></table>
+<p class="small">Khi buộc phải dùng chung: tráng dây 10–20 mL NaCl 0,9% (hoặc G5% với amiodarone, amphotericin) trước và sau kháng sinh. Không ngừng thuốc vận mạch để truyền kháng sinh.</p>
+''')
+
+page('C', 'ecmo', 'Kháng sinh khi bệnh nhân chạy ECMO, IABP, Impella', '''
+<div class="box key"><span class="lab">ECMO làm thay đổi dược động học[[SHEKAR12]]</span><ul>
+<li><b>Thể tích phân bố tăng</b> (dịch mồi, pha loãng máu): thuốc tan trong nước (beta-lactam, vancomycin, aminoglycoside) dễ thiếu liều → <b>luôn cho liều nạp đầy đủ</b>, dùng mức liều cao, ưu tiên truyền kéo dài beta-lactam.</li>
+<li><b>Thuốc bị giữ trong màng, dây</b>: thuốc tan trong mỡ, gắn protein cao (voriconazole, posaconazole, caspofungin, micafungin): nồng độ thấp khó đoán → đo nồng độ nếu có.</li>
+<li><b>Thận</b>: thường kèm lọc máu liên tục trên vòng ECMO → chỉnh theo CRRT ({{d-pd-crrt}}), không theo creatinin.</li>
+<li><b>Đo nồng độ</b>: vancomycin (AUC, công cụ {{vanco-1}}), aminoglycoside; đo sớm sau 24 giờ.</li></ul></div>
+<table class="t">
+<tr><th style="width:26%">Vấn đề</th><th>Thực hành</th></tr>
+<tr><td>Dự phòng</td><td>Chưa có khuyến cáo thống nhất. Nhiều trung tâm dùng một liều cefazolin trước đặt IABP, Impella, ECMO (như {{du-phong}}) <span class="ck">ĐỐI CHIẾU</span>. Không dùng kháng sinh dự phòng kéo dài suốt thời gian chạy máy.</td></tr>
+<tr><td>Phát hiện nhiễm khuẩn</td><td>Bộ trao đổi nhiệt của ECMO che sốt: dựa vào bạch cầu, procalcitonin, lactat, nhu cầu vận mạch tăng, chân ống thông đỏ, chảy dịch. Cấy máu từ ngoại vi khi nghi ngờ.</td></tr>
+<tr><td>Chăm sóc chân ống thông</td><td>Kiểm tra mỗi ngày; băng chlorhexidine; cố định chắc để giảm di động.</td></tr>
+<tr><td>Khuẩn huyết khi đang có máy</td><td>Điều trị như nhiễm khuẩn liên quan thiết bị nội mạch: cấy máu lại đến khi âm, siêu âm tim qua thực quản; khuẩn huyết dai dẳng (S. aureus, Candida, trực khuẩn mủ xanh): cân nhắc thay hoặc rút thiết bị, thời gian tối thiểu 14 ngày từ ngày cấy âm.</td></tr>
+<tr><td>IABP, Impella qua động mạch đùi</td><td>Rút sớm nhất có thể; kiểm tra vị trí chọc mỗi ngày; nhiễm khuẩn vị trí chọc: {{cho-choc}}.</td></tr></table>
+<div class="box warn"><span class="lab">Hội chẩn</span>Liều kháng sinh khi ECMO còn ít dữ liệu ở người lớn: hội chẩn dược lâm sàng, ưu tiên thuốc đo được nồng độ.</div>
+''')

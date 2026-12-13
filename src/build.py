@@ -119,10 +119,10 @@ def pg(id):
     return next(p for p in c0.P if p['id'] == id)
 SEQ_B = [s['id'] for s in SYN if s['sec'] == 'B']
 ORDER = (['cach-dung','a-nguyen-tac','a-pkpd','a-di-ung','a-khang-thuoc','a-tdm','a-thoi-gian','a-uong'] + SEQ_B + ['nam-1','nam-2','virus-1','virus-2'] +
-         ['c-tong-quan','du-phong','ie-du-phong','ie-chan-doan','ie-theo-doi','ie-tu-nhien','ie-nhan-tao','c-ie-dich','thap-tim','cied-tui','cied-day','cho-choc','graft'] +
+         ['c-tong-quan','du-phong','ie-du-phong','ie-chan-doan','ie-theo-doi','ie-tu-nhien','ie-nhan-tao','c-ie-dich','thap-tim','sab','sot-sau-tt','ecmo','cied-tui','cied-day','cho-choc','graft'] +
          ['d-uoc-tinh','d-nguyen-tac'] + [f'bang-ckd-{i+1}' for i in range(len(ckd_parts))] +
          ['d-hd'] + [f'bang-hd-{i+1}' for i in range(len(hd_parts))] + ['d-lich','cath-hd','d-than-doc','d-pd-crrt'] +
-         ['cong-cu','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2','tuong-tac-3'] + [f'tdp-{i+1}' for i in range(len(tdp_parts))] + [f'pha-{i+1}' for i in range(len(pha_parts))])
+         ['cong-cu','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2','tuong-tac-3','tuong-ky'] + [f'tdp-{i+1}' for i in range(len(tdp_parts))] + [f'pha-{i+1}' for i in range(len(pha_parts))])
 P = []
 for id in ORDER:
     if id in SYNMAP:
