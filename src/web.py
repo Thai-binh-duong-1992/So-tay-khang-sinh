@@ -4,7 +4,7 @@ import re, json, html, pathlib, shutil
 import build as B
 import export
 ROOT = B.ROOT; OUT = ROOT/'web'; OUT.mkdir(exist_ok=True)
-CACHE = 'sotay-khangsinh-v7'
+CACHE = 'sotay-khangsinh-v8'
 VAR = {k: f'var(--{k})' for k in ['navy2', 'A', 'B', 'C', 'D', 'E', 'F']}
 css = (ROOT/'web.css').read_text()
 css += '''
@@ -248,7 +248,7 @@ quick = [('cong-cu', 'Tính lộ trình', 'Cân nặng, creatinin, hội chứng
  ('cuti', 'Tiết niệu có biến chứng', '7 ngày, ESBL', 'B'), ('cied-tui', 'Nhiễm khuẩn ổ máy', 'Rút toàn bộ hệ thống', 'C'),
  ('d-lich', 'Lịch kháng sinh lọc máu', '7 ngày theo lịch chạy thận, cách pha', 'D'), ('vanco-1', 'Vancomycin', 'Liều theo AUC, pha, nồng độ', 'E'), ('ie-tu-nhien', 'Viêm nội tâm mạc', 'Kinh nghiệm, ESC 2023', 'C'), ('du-phong', 'Dự phòng cấy máy, TAVI', 'Cefazolin liều đơn', 'C'),
  ('bang-ckd-1', 'Liều theo CrCl', 'Bệnh thận mạn chưa lọc máu', 'D'), ('bang-hd-1', 'Liều khi lọc máu', 'Cho sau lọc', 'D'),
- ('sab', 'Khuẩn huyết S. aureus', 'Bộ việc bắt buộc, thời gian', 'C'), ('sot-sau-tt', 'Sốt sau thủ thuật', 'Nhiễm khuẩn hay không', 'C'),
+ ('dfi-phan-loai', 'Bàn chân đái tháo đường', 'Phân loại, kháng sinh, VAC', 'B'), ('sab', 'Khuẩn huyết S. aureus', 'Bộ việc bắt buộc, thời gian', 'C'), ('sot-sau-tt', 'Sốt sau thủ thuật', 'Nhiễm khuẩn hay không', 'C'),
  ('tuong-ky', 'Tương kỵ đường truyền', 'Amiodarone, heparin, vận mạch', 'E'), ('ecmo', 'ECMO, IABP, Impella', 'Liều nạp, đo nồng độ', 'C'),
  ('ie-chan-doan', 'Chẩn đoán VNTM', 'Duke-ISCVID 2023, áp xe vòng van', 'C'), ('thap-tim', 'Thấp tim', 'Jones, dự phòng thứ phát', 'C'),
  ('nam-1', 'Kháng nấm', 'Candida máu, VNTM do nấm', 'B'), ('virus-2', 'COVID-19 & thuốc tim mạch', 'Paxlovid với ticagrelor, statin', 'B'),

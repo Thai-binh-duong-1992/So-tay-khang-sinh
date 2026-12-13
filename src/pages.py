@@ -540,3 +540,37 @@ page('C', 'ecmo', 'Kháng sinh khi bệnh nhân chạy ECMO, IABP, Impella', '''
 <tr><td>IABP, Impella qua động mạch đùi</td><td>Rút sớm nhất có thể; kiểm tra vị trí chọc mỗi ngày; nhiễm khuẩn vị trí chọc: {{cho-choc}}.</td></tr></table>
 <div class="box warn"><span class="lab">Hội chẩn</span>Liều kháng sinh khi ECMO còn ít dữ liệu ở người lớn: hội chẩn dược lâm sàng, ưu tiên thuốc đo được nồng độ.</div>
 ''')
+
+# =============================== Bàn chân đái tháo đường ===============================
+page('B', 'dfi-phan-loai', 'Bàn chân đái tháo đường: phân loại nhiễm khuẩn, viêm xương', '''
+<table class="t">
+<tr><th style="width:24%">IWGDF/IDSA</th><th>Tiêu chuẩn[[IWGDF23]]</th></tr>
+<tr><td><b>1</b> Không nhiễm khuẩn</td><td>Không dấu hiệu tại chỗ hay toàn thân. Không dùng kháng sinh.</td></tr>
+<tr><td><b>2</b> Nhẹ</td><td>≥ 2 dấu hiệu: sưng hoặc cứng, quầng đỏ &gt; 0,5 cm, đau, nóng, chảy mủ. Chỉ da, mô dưới da; quầng đỏ ≤ 2 cm.</td></tr>
+<tr><td><b>3</b> Trung bình</td><td>Quầng đỏ &gt; 2 cm hoặc tổn thương sâu hơn da (áp xe, viêm xương, viêm khớp nhiễm khuẩn, viêm cân); không có SIRS.</td></tr>
+<tr><td><b>4</b> Nặng</td><td>Kèm ≥ 2 tiêu chuẩn SIRS: nhiệt độ &gt; 38 °C hoặc &lt; 36 °C; mạch &gt; 90; nhịp thở &gt; 20 hoặc PaCO₂ &lt; 32 mmHg; bạch cầu &gt; 12 G/L, &lt; 4 G/L hoặc &gt; 10% non.</td></tr>
+<tr><td>Thêm “(O)”</td><td>Có viêm xương tủy: 3(O) hoặc 4(O).</td></tr></table>
+<div class="box key"><span class="lab">Viêm xương tủy</span><ul>
+<li><b>Thăm dò chạm xương</b> (que đầu tù chạm xương qua vết loét) + X-quang bàn chân: dùng đầu tiên. Thêm tốc độ lắng (&gt; 70 mm/giờ gợi ý), CRP.</li>
+<li><b>MRI</b> khi chẩn đoán chưa rõ; X-quang lặp lại sau 2–4 tuần giúp thấy tổn thương tiến triển.</li>
+<li><b>Sinh thiết xương</b> (qua da hoặc khi mổ) để cấy và giải phẫu bệnh khi chẩn đoán chưa chắc hoặc cần chọn kháng sinh.</li></ul></div>
+<div class="box key"><span class="lab">Bệnh phẩm vi sinh</span>Chỉ cấy vết thương có nhiễm khuẩn. Lấy mô bằng nạo đáy loét hoặc sinh thiết sau khi làm sạch, cắt lọc; không cấy phết bề mặt. Cấy máu khi mức 4.</div>
+<div class="box warn"><span class="lab">Phẫu thuật cấp cứu khi</span>Nhiễm khuẩn mức 4, áp xe sâu, hơi trong mô, viêm cân hoại tử, chèn ép khoang, hoại thư ướt lan rộng. Kháng sinh không thay được cắt lọc và dẫn lưu.</div>
+<p class="small">Phác đồ kháng sinh: {{dfi-nhe}} (mức 2) và {{dfi-nang}} (mức 3–4); công cụ tính lộ trình có hai hội chứng này.</p>
+''')
+
+page('B', 'dfi-vet-thuong', 'Bàn chân đái tháo đường: tưới máu, cắt lọc, băng, VAC', '''
+<table class="t">
+<tr><th style="width:26%">Đánh giá tưới máu</th><th>Thực hành[[IWGDFPAD23]]</th></tr>
+<tr><td>Mọi vết loét</td><td>Bắt mạch mu chân, chày sau; Doppler sóng mạch; ABI và chỉ số ngón chân–cánh tay (TBI). ABI có thể cao giả do vôi hóa: dùng áp lực ngón chân.</td></tr>
+<tr><td>Cần chụp mạch, tái thông sớm</td><td>Áp lực ngón chân &lt; 30 mmHg hoặc TcPO₂ &lt; 25 mmHg; loét không lành sau 4–6 tuần dù chăm sóc tốt; nhiễm khuẩn kèm thiếu máu chi (dẫn lưu trước, tái thông trong vài ngày).</td></tr>
+<tr><td>Sau tái thông</td><td>Kháng kết tập, statin, kiểm soát đường huyết, bỏ thuốc lá; theo dõi tái hẹp.</td></tr></table>
+<div class="box key"><span class="lab">Chăm sóc vết loét[[IWGDFHEAL23]]</span><ul>
+<li><b>Cắt lọc sắc</b> (dao, kéo) mô hoại tử, chai, mô xơ; lặp lại khi cần. Thiếu máu nặng chưa tái thông: cắt lọc thận trọng, tránh làm rộng vết thương.</li>
+<li><b>Giảm tải tì đè</b>: loét gan bàn chân do thần kinh: bó bột tiếp xúc toàn phần hoặc nẹp cao gối không tháo; quan trọng ngang kháng sinh.</li>
+<li><b>Băng</b>: chọn theo dịch tiết, giữ ẩm vừa đủ, thay đều. Loét thần kinh–thiếu máu không nhiễm khuẩn chậm lành: cân nhắc băng sucrose octasulfate.</li>
+<li><b>Hút áp lực âm (VAC, NPWT)</b>: cân nhắc cho vết mổ sau cắt lọc, cắt cụt bàn chân; chưa đủ bằng chứng cho loét không phẫu thuật. Không đặt lên mô hoại tử chưa cắt lọc, ổ nhiễm chưa dẫn lưu.</li>
+<li><b>Mật ong, băng bạc, iod</b> <span class="ck">ĐỐI CHIẾU</span>: không có bằng chứng giúp lành loét hay thay kháng sinh; IWGDF không khuyến cáo dùng với mục đích làm lành. Chỉ dùng như băng phủ khi sẵn có, không thay cắt lọc.</li>
+<li><b>Oxy cao áp, oxy tại chỗ, miếng dán bạch cầu–tiểu cầu–fibrin, sản phẩm nhau thai</b>: cân nhắc khi loét không lành dù chăm sóc chuẩn và có sẵn nguồn lực; không dùng để điều trị nhiễm khuẩn.</li></ul></div>
+<div class="box note"><span class="lab">Theo dõi</span>Đo kích thước loét mỗi tuần; giảm &lt; 50% sau 4 tuần: xem lại tưới máu, nhiễm khuẩn, giảm tải. Đường huyết, HbA1c, albumin; khám chân hằng ngày khi nằm viện.</div>
+''')
