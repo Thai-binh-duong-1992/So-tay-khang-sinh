@@ -122,7 +122,7 @@ ORDER = (['cach-dung','a-nguyen-tac','a-pkpd','a-di-ung','a-khang-thuoc','a-tdm'
          ['c-tong-quan','du-phong','ie-du-phong','ie-chan-doan','ie-theo-doi','ie-tu-nhien','ie-nhan-tao','c-ie-dich','thap-tim','sab','sot-sau-tt','ecmo','cied-tui','cied-day','cho-choc','graft'] +
          ['d-uoc-tinh','d-nguyen-tac'] + [f'bang-ckd-{i+1}' for i in range(len(ckd_parts))] +
          ['d-hd'] + [f'bang-hd-{i+1}' for i in range(len(hd_parts))] + ['d-lich','cath-hd','d-than-doc','d-pd-crrt'] +
-         ['cong-cu','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2','tuong-tac-3','tuong-ky'] + [f'tdp-{i+1}' for i in range(len(tdp_parts))] + [f'pha-{i+1}' for i in range(len(pha_parts))])
+         ['cong-cu','ksd','ksd-2','ksd-3','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2','tuong-tac-3','tuong-ky'] + [f'tdp-{i+1}' for i in range(len(tdp_parts))] + [f'pha-{i+1}' for i in range(len(pha_parts))])
 P = []
 for id in ORDER:
     if id in SYNMAP:

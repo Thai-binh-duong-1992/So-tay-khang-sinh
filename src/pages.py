@@ -574,3 +574,50 @@ page('B', 'dfi-vet-thuong', 'Bàn chân đái tháo đường: tưới máu, c�
 <li><b>Oxy cao áp, oxy tại chỗ, miếng dán bạch cầu–tiểu cầu–fibrin, sản phẩm nhau thai</b>: cân nhắc khi loét không lành dù chăm sóc chuẩn và có sẵn nguồn lực; không dùng để điều trị nhiễm khuẩn.</li></ul></div>
 <div class="box note"><span class="lab">Theo dõi</span>Đo kích thước loét mỗi tuần; giảm &lt; 50% sau 4 tuần: xem lại tưới máu, nhiễm khuẩn, giảm tải. Đường huyết, HbA1c, albumin; khám chân hằng ngày khi nằm viện.</div>
 ''')
+
+# =============================== Kháng sinh đồ ===============================
+import ksd as _K
+page('E', 'ksd', 'Đọc kháng sinh đồ: chọn kháng sinh đích', '''
+<div class="box key"><span class="lab">5 bước (công cụ web chụp ảnh phiếu và làm theo đúng các bước này)</span>
+<div class="num"><span class="n">1</span><div><b>Vi khuẩn gây bệnh hay nhiễm bẩn?</b> Tụ cầu coagulase âm 1/2 chai, S. maltophilia hay Enterococcus trong đờm thường không cần điều trị.</div></div>
+<div class="num"><span class="n">2</span><div><b>Bỏ thuốc kháng tự nhiên</b>: phiếu ghi S cũng không dùng (trang sau)[[EUCASTPHE]].</div></div>
+<div class="num"><span class="n">3</span><div><b>Áp quy tắc chuyên gia</b> (bảng dưới): một kết quả kéo theo cả nhóm thuốc[[EUCASTER13,IDSAAMR24]].</div></div>
+<div class="num"><span class="n">4</span><div><b>Bỏ thuốc không tới được ổ nhiễm</b> (trang sau).</div></div>
+<div class="num"><span class="n">5</span><div><b>Chọn thuốc phổ hẹp nhất còn nhạy</b>, chuyển uống khi ổn định, chỉnh liều theo CrCl hoặc lọc máu.</div></div></div>
+<table class="t tt">
+<tr><th style="width:27%">Kết quả trên phiếu</th><th>Xử trí</th></tr>
+<tr><td>Tụ cầu: oxacillin hoặc cefoxitin R (MRSA)</td><td>Kháng mọi beta-lactam trên phiếu. Vancomycin, daptomycin (không dùng cho phổi), linezolid[[IDSAMRSA11]].</td></tr>
+<tr><td>Tụ cầu: oxacillin S (MSSA)</td><td>Oxacillin/cloxacillin hoặc cefazolin; vancomycin kém hơn, chỉ dùng khi dị ứng. Erythromycin R + clindamycin S: hỏi D-test.</td></tr>
+<tr><td>E. coli, Klebsiella kháng ceftriaxone hoặc ceftazidime (nghi ESBL)</td><td>Nhiễm khuẩn huyết, ngoài bàng quang: carbapenem; pip-tazo, cefepime không ưu tiên dù S[[MERINO18]]. Viêm bàng quang: nitrofurantoin, TMP-SMX, quinolone nếu S.</td></tr>
+<tr><td>Enterobacter cloacae, K. aerogenes, Citrobacter freundii</td><td>Bật AmpC khi điều trị: nhiễm khuẩn nặng dùng cefepime dù ceftriaxone S[[IDSAAMR24]].</td></tr>
+<tr><td>Kháng carbapenem (CRE)</td><td>Xác định carbapenemase; ceftazidime-avibactam nếu S (NDM: thêm aztreonam). Hội chẩn truyền nhiễm.</td></tr>
+<tr><td>P. aeruginosa</td><td>Còn beta-lactam S thì dùng, truyền kéo dài; aminoglycoside chỉ đơn trị cho đường niệu.</td></tr>
+<tr><td>A. baumannii kháng carbapenem</td><td>Ampicillin-sulbactam liều cao + ít nhất 1 thuốc còn nhạy; không đơn trị.</td></tr>
+<tr><td>Enterococcus</td><td>Ampicillin S: ampicillin (VNTM E. faecalis: + ceftriaxone). Ampicillin R: vancomycin; VRE: linezolid, daptomycin liều cao.</td></tr>
+<tr><td>S. maltophilia</td><td>TMP-SMX; nặng thì phối hợp levofloxacin hoặc minocycline. Không dùng carbapenem.</td></tr></table>
+<p class="small"><b>I</b>: theo EUCAST là “nhạy khi tăng liều” (dùng liều cao, truyền kéo dài); theo CLSI là trung gian, tránh khi còn thuốc S. Cefepime “SDD”: dùng liều cao.</p>
+''')
+def _tn_rows():
+    rows = ''
+    for k, v in _K.VK.items():
+        ds = [_K.KSD_THUOC[x]['ten'] for x in v['tn'] if x in _K.KSD_THUOC and x not in ('aztreonam', 'colistin', 'polymyxin-b')]
+        if v['gram'] == '+': ds = ['aztreonam, colistin'] + ds
+        rows += f'<tr><td>{v["ten"].split(" (")[0]}</td><td>{", ".join(ds) or "–"}</td></tr>'
+    rows += '<tr><td>Thêm theo loài</td><td>Klebsiella: ampicillin. Proteus, Morganella, Providencia: colistin, tigecycline, nitrofurantoin. Serratia: colistin, nitrofurantoin.</td></tr>'
+    return rows
+def _o_ten(os_):
+    on = dict(_K.O); tat = [k for k, _ in _K.O]
+    if set(os_) == set(tat): return 'mọi ổ nhiễm'
+    if set(tat) - set(os_) == {'bq'}: return 'mọi ổ trừ viêm bàng quang'
+    return ', '.join(on[o].split(' (')[0].split(',')[0].lower() for o in os_)
+def _o_rows():
+    on = dict(_K.O); r = ''
+    for k, os_, muc, ly in _K.O_LUAT:
+        r += f'<tr><td>{_K.KSD_THUOC[k]["ten"]}</td><td>{"Không dùng" if muc == "cam" else "Không ưu tiên"}: {_o_ten(os_)}</td><td>{ly}</td></tr>'
+    return r
+page('E', 'ksd-2', 'Kháng tự nhiên: phiếu ghi S cũng không dùng', '''
+<table class="t tt"><tr><th style="width:27%">Vi khuẩn</th><th>Kháng tự nhiên (không dùng dù phiếu ghi S)[[EUCASTPHE]]</th></tr>''' + _tn_rows() + '''</table>
+''')
+page('E', 'ksd-3', 'Thuốc không tới được ổ nhiễm', '''
+<table class="t tt"><tr><th style="width:24%">Thuốc</th><th style="width:36%">Ổ nhiễm</th><th>Lý do</th></tr>''' + _o_rows() + '''</table>
+''')

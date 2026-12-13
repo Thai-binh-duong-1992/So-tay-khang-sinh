@@ -1,5 +1,5 @@
 // Sổ tay sử dụng kháng sinh – đọc offline
-const CACHE = 'sotay-khangsinh-v9';
+const CACHE = 'sotay-khangsinh-v10';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './so-tay-khang-sinh.pdf'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -21,6 +21,7 @@ self.addEventListener('fetch', e => {
   // Font chữ và tệp tĩnh: dùng bản đã lưu, cập nhật ngầm
   if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     e.respondWith(caches.match(req).then(hit => {
+      if (hit && url.pathname.includes('/ocr/')) return hit;
       const net = fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; }).catch(() => hit);
       return hit || net;
     }));

@@ -129,3 +129,18 @@ console.log('Lịch lọc máu: kiểm thử đạt.');
   for (const n of o2.ngay) for (const e of n.ev) assert(!/\d–\d/.test(e.lieu), 'còn khoảng liều: ' + e.ten + ' ' + e.lieu);
   assert.equal(o2.ngay[0].ev.find(e => e.id === 'ceftriaxone').lieu, '2 g'); }
 console.log('Chốt liều: kiểm thử đạt.');
+// ---------- kháng sinh đồ ----------
+{ const r = KS.docPhieu('Vi khuan: Klebsiella pneumoniae\n1 Ampicillin >=32 R\n2 Ceftriaxone | >=64 | R |\n3 Meropenem <=0.25 S\n4 Amikacin <2 Ss\n5 Nitrofurantoin 64 1');
+  assert.equal(r.vk, 'ent'); assert.equal(r.ket.ceftriaxone.sir, 'R'); assert.equal(r.ket.meropenem.sir, 'S'); assert.equal(r.ket.amikacin.sir, 'S'); assert.equal(r.ket.nitrofurantoin.sir, 'I');
+  const k = { ampicillin: 'R', ceftriaxone: 'R', meropenem: 'S', ertapenem: 'S', 'pip-tazo': 'S' };
+  const o = KS.ksd({ vk: 'ent', loai: 'klebsiella pneumoniae', ket: k, o: 'mau' });
+  assert(o.co.esbl && ['ertapenem', 'meropenem'].includes(o.de[0].k) && o.han.some(x => x.k === 'pip-tazo'));
+  const m = KS.ksd({ vk: 'sau', ket: { oxacillin: 'R', vancomycin: 'S', daptomycin: 'S', cefazolin: 'S' }, o: 'phoi' });
+  assert(m.co.mrsa && m.de[0].k === 'vancomycin' && m.khong.some(x => x.k === 'daptomycin') && m.khong.some(x => x.k === 'cefazolin'));
+  const s = KS.ksd({ vk: 'sau', ket: { oxacillin: 'S', vancomycin: 'S' }, o: 'ie' });
+  assert.equal(s.de[0].k, 'oxacillin');
+  const e = KS.ksd({ vk: 'efa', ket: { ampicillin: 'S', ceftriaxone: 'S' }, o: 'bq' });
+  assert(e.khong.some(x => x.k === 'ceftriaxone' && /tự nhiên/.test(x.ly)));
+  const a = KS.ksd({ vk: 'ampc', loai: 'enterobacter cloacae', ket: { ceftriaxone: 'S', cefepime: 'S' }, o: 'mau', tuoi: 60, gioi: 'nam', can: 60, cao: 165, cr: 90, donVi: 'umol' });
+  assert(a.de[0].k === 'cefepime' && a.de[0].lieu && a.han.some(x => x.k === 'ceftriaxone')); }
+console.log('Kháng sinh đồ: kiểm thử đạt.');

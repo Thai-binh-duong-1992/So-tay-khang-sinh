@@ -412,5 +412,148 @@
     ghiChu.push('Liều duy trì theo Sanford/tờ hướng dẫn cho lọc máu 3 lần/tuần; nếu buổi lọc dời giờ, cho thuốc ngay khi kết thúc buổi lọc thực tế.');
     return { ngay, thuoc, ghiChu, nguon, kq };
   }
-  return { than, lieu, loTrinh, D, VANCO, lichHD, chot };
+    // ---------- 7. Kháng sinh đồ từng bệnh nhân ----------
+  const boDau = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  const chiChu = x => boDau(x).replace(/[^a-z]/g, '');
+  // khoảng cách sửa nhỏ nhất giữa mẫu p và một đoạn con bất kỳ của chuỗi t (Sellers)
+  function khopGan(p, t) {
+    const m = p.length; let prev = new Array(m + 1), cur = new Array(m + 1), best = { d: m, end: -1 };
+    for (let i = 0; i <= m; i++) prev[i] = i;
+    for (let j = 1; j <= t.length; j++) {
+      cur[0] = 0;
+      for (let i = 1; i <= m; i++) cur[i] = Math.min(prev[i] + 1, cur[i - 1] + 1, prev[i - 1] + (p[i - 1] === t[j - 1] ? 0 : 1));
+      if (cur[m] < best.d) best = { d: cur[m], end: j };
+      [prev, cur] = [cur, prev];
+    }
+    return best;
+  }
+  function timTen(dong, bang, toiThieu) {
+    const t = chiChu(dong); let tot = null;
+    for (const [ma, ds] of bang) for (const a of ds) {
+      const p = chiChu(a); if (p.length < (toiThieu || 3)) continue;
+      let d;
+      if (p.length <= 4) { const re = new RegExp('(^|[^a-z])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)'); d = re.test(boDau(dong)) ? { d: 0 } : null; }
+      else { const k = khopGan(p, t); const cho = p.length >= 12 ? 3 : p.length >= 8 ? 2 : 1; d = k.d <= cho ? k : null; }
+      if (d && (!tot || p.length - 2 * d.d > tot.diem)) tot = { ma, ten: a, diem: p.length - 2 * d.d };
+    }
+    return tot;
+  }
+  const SIR = { s: 'S', ss: 'S', '5': 'S', '$': 'S', 'sensitive': 'S', 'susceptible': 'S', 'nhay': 'S', 'r': 'R', 'rr': 'R', 'resistant': 'R', 'khang': 'R', 'i': 'I', '1': 'I', 'l': 'I', 'i]': 'I', 'intermediate': 'I', 'sdd': 'I', 'trung': 'I' };
+  function docPhieu(text) {
+    const K = D.KSD, bangT = Object.entries(K.THUOC).map(([k, v]) => [k, v.ten_en]), bangV = Object.entries(K.VK).map(([k, v]) => [k, v.ten_en]);
+    const ket = {}, dong = String(text || '').split(/\r?\n/);
+    let vk = null, loai = '';
+    for (const l of dong) {
+      if (!vk) { const v = timTen(l, bangV, 4); if (v && v.diem >= 8) { vk = v.ma; loai = v.ten; } }
+      const h = timTen(l, bangT, 3); if (!h || h.diem < 5) continue;
+      if (vk === null && /vi khu|organism|isolate/i.test(boDau(l))) continue;
+      // tách từ; bỏ số thứ tự đầu dòng (trước từ chữ đầu tiên) và các từ thuộc tên thuốc
+      const all = boDau(l).replace(/[|]/g, ' ').split(/\s+/).map(x => x.replace(/^[^a-z0-9<>=≤≥$]+|[^a-z0-9\]$]+$/g, '')).filter(Boolean);
+      const dau = all.findIndex(x => /[a-z]{3,}/.test(x));
+      const tk = all.slice(dau + 1).filter(x => !/[a-z]{3,}/.test(x) || SIR[x]);
+      let mic = null, sir = null;
+      const laMic = x => /^(<=|>=|<|>|≤|≥)?\d+([.,]\d+)?$/.test(x);
+      for (let k = 0; k < tk.length; k++) {
+        const x = tk[k];
+        if (SIR[x] && !(x === '1' && mic === null && !tk.slice(k + 1).some(y => SIR[y] && y !== '1'))) sir = SIR[x];
+        else if (laMic(x) && mic === null) mic = x.replace(',', '.');
+      }
+      if (h.ma === 'erythromycin' || !ket[h.ma] || (!ket[h.ma].sir && sir)) ket[h.ma] = { sir, mic, dong: l.trim() };
+    }
+    if (/\bmrsa\b/i.test(text)) { vk = vk || 'sau'; ket._mrsa = true; }
+    return { vk, loai, ket };
+  }
+  function ksd(inp) {
+    const K = D.KSD, V = K.VK[inp.vk]; if (!V) throw new Error('Chưa chọn vi khuẩn');
+    const o = inp.o || 'mau', loai = boDau(inp.loai || '');
+    const kq = {}; for (const k in inp.ket || {}) if (inp.ket[k]) kq[k] = { sir: inp.ket[k], suy: '' };
+    const g = k => kq[k] && kq[k].sir;
+    const dat = (k, v, ly) => { if (!g(k)) kq[k] = { sir: v, suy: ly }; else if (v === 'R' && g(k) !== 'R') kq[k] = { sir: 'R', suy: ly }; };
+    const co = {}, ghi = [], canhBao = [];
+    const nang = !!inp.nang || ['mau', 'ie'].includes(o);
+    const tn = new Set(V.tn); for (const ten in K.TN_LOAI) if (loai.includes(ten)) K.TN_LOAI[ten].forEach(x => tn.add(x));
+    const BL = K.BL, cep3 = ['ceftriaxone', 'cefotaxime', 'ceftazidime'], carb = ['ertapenem', 'meropenem', 'imipenem'];
+    // --- quy tắc chuyên gia (chỉ suy luận chắc chắn) ---
+    if (inp.vk === 'sau' || inp.vk === 'cons') {
+      if (g('oxacillin') === 'R' || g('cefoxitin') === 'R' || inp.mrsa) { co.mrsa = true; BL.forEach(k => dat(k, 'R', 'Kháng methicillin (oxacillin/cefoxitin R): kháng mọi beta-lactam trong danh sách')); }
+      else if (g('oxacillin') === 'S' || g('cefoxitin') === 'S') { co.mssa = true; ['cefazolin', 'oxacillin'].forEach(k => dat(k, 'S', 'Suy từ oxacillin/cefoxitin nhạy (MSSA)')); }
+      if (g('penicillin') === 'R') dat('ampicillin', 'R', 'Suy từ penicillin kháng (tụ cầu sinh penicillinase)');
+      if (g('erythromycin') === 'R' && g('clindamycin') === 'S') canhBao.push('Erythromycin R, clindamycin S: hỏi phòng vi sinh kết quả D-test (kháng clindamycin cảm ứng); D-test dương thì không dùng clindamycin.');
+      if (inp.vk === 'cons') ghi.push('Tụ cầu coagulase âm thường là vi khuẩn nhiễm bẩn: chỉ điều trị khi ≥ 2 chai cấy máu dương tính, có catheter/thiết bị/van nhân tạo. S. lugdunensis xử trí như S. aureus.');
+      if (inp.vk === 'sau') ghi.push('Khuẩn huyết S. aureus: cấy máu lại mỗi 24–48 giờ đến khi âm tính, siêu âm tim, tìm và loại bỏ ổ nhiễm, hội chẩn truyền nhiễm (xem trang Khuẩn huyết S. aureus).');
+    }
+    if (inp.vk === 'efa' || inp.vk === 'efm') {
+      if (g('ampicillin') === 'S') ['ampi-sul', 'pip-tazo'].forEach(k => dat(k, 'S', 'Suy từ ampicillin nhạy'));
+      if (g('ampicillin') === 'R') ['amox-clav', 'ampi-sul', 'pip-tazo', 'imipenem', 'meropenem'].forEach(k => dat(k, 'R', 'Suy từ ampicillin kháng'));
+      if (g('vancomycin') === 'R') { co.vre = true; canhBao.push('Enterococcus kháng vancomycin (VRE): linezolid hoặc daptomycin liều cao (10–12 mg/kg) nếu nhạy; hội chẩn truyền nhiễm, báo kiểm soát nhiễm khuẩn.'); }
+      if (g('genta-hl') === 'R') ghi.push('Kháng gentamicin nồng độ cao: mất hiệp đồng aminoglycoside.');
+      if ((o === 'ie') && g('ampicillin') === 'S' && inp.vk === 'efa') ghi.push('VNTM do E. faecalis nhạy ampicillin: ampicillin + ceftriaxone liều VNTM (ESC 2023), ceftriaxone ở đây để hiệp đồng dù vi khuẩn kháng tự nhiên với cephalosporin.');
+    }
+    if (inp.vk === 'strep') {
+      if (g('penicillin') === 'S') ['ampicillin', 'ceftriaxone', 'cefazolin'].forEach(k => dat(k, 'S', 'Suy từ penicillin nhạy'));
+    }
+    if (inp.vk === 'ent' || inp.vk === 'ampc') {
+      if (cep3.some(k => g(k) === 'R' || g(k) === 'I')) { co.esbl = true; ['cefazolin', 'cefuroxime', 'ceftriaxone', 'cefotaxime'].forEach(k => dat(k, 'R', 'Kháng cephalosporin thế hệ 3')); }
+      if (carb.some(k => g(k) === 'R')) { co.cre = true; canhBao.push('Kháng carbapenem (CRE): đề nghị phòng vi sinh xác định carbapenemase (KPC, OXA-48, NDM). Ceftazidime-avibactam nếu nhạy; men NDM cần ceftazidime-avibactam + aztreonam. Hội chẩn truyền nhiễm, cách ly tiếp xúc.'); }
+      if (co.esbl && !co.cre) ghi.push('Nghi sinh ESBL (kháng ceftriaxone/ceftazidime): nhiễm khuẩn ngoài bàng quang dùng carbapenem; piperacillin-tazobactam, cefepime không ưu tiên dù phiếu ghi S (MERINO, IDSA 2024). Ổn định rồi xuống thang đường uống TMP-SMX hoặc quinolone nếu nhạy.'); if (co.esbl && !co.cre && nang) ghi.push('Sốc nhiễm khuẩn hoặc albumin máu thấp (< 2,5 g/dL): chọn meropenem hoặc imipenem thay ertapenem (IDSA 2024).');
+      if (inp.vk === 'ampc') ghi.push('Enterobacter cloacae, Klebsiella aerogenes, Citrobacter freundii: có thể bật AmpC trong điều trị; nhiễm khuẩn nặng dùng cefepime thay ceftriaxone dù ceftriaxone S (IDSA 2024).');
+    }
+    if (inp.vk === 'pae') {
+      const lo = ['pip-tazo', 'ceftazidime', 'cefepime', 'aztreonam', 'meropenem', 'imipenem', 'ciprofloxacin', 'levofloxacin'];
+      const daLam = lo.filter(k => g(k)); if (daLam.length >= 6 && daLam.every(k => g(k) !== 'S')) { co.dtr = true; canhBao.push('P. aeruginosa khó điều trị (DTR): không còn beta-lactam/quinolone nhạy. Ceftazidime-avibactam nếu nhạy, hoặc polymyxin phối hợp; hội chẩn truyền nhiễm.'); }
+      if (carb.some(k => g(k) === 'R') && ['pip-tazo', 'cefepime', 'ceftazidime'].some(k => g(k) === 'S')) ghi.push('Kháng carbapenem nhưng còn nhạy beta-lactam khác: dùng beta-lactam đó, truyền kéo dài (IDSA 2024).');
+      ghi.push('Beta-lactam với Pseudomonas: truyền kéo dài 3–4 giờ khi nặng.');
+    }
+    if (inp.vk === 'aba') {
+      if (carb.some(k => g(k) === 'R')) { co.crab = true; canhBao.push('A. baumannii kháng carbapenem (CRAB): ampicillin-sulbactam liều cao (sulbactam 6–9 g/ngày) phối hợp thêm ít nhất 1 thuốc còn nhạy (polymyxin, tigecycline, minocycline); không dùng đơn trị. Hội chẩn truyền nhiễm.'); }
+    }
+    if (inp.vk === 'steno') { ghi.push('S. maltophilia: TMP-SMX là lựa chọn đầu; nhiễm khuẩn nặng phối hợp 2 thuốc (TMP-SMX + levofloxacin hoặc minocycline/tigecycline) đến khi cải thiện (IDSA 2024). Thường là vi khuẩn định cư ở đờm: chỉ điều trị khi có bằng chứng nhiễm khuẩn.'); }
+    if (V.gram === '-' && o === 'bung') ghi.push('Ổ bụng: cần phủ kỵ khí. Nếu thuốc chọn không phải piperacillin-tazobactam, carbapenem, amoxicillin-clavulanate hay ampicillin-sulbactam thì thêm metronidazole.');
+    // --- xếp loại từng thuốc ---
+    const ctx = { t: null, hd: inp.trangThai === 'hd', diUng: inp.diUng || 'khong', qtc: +inp.qtc || 0 };
+    let t = null; if (inp.can && (ctx.hd || inp.cr)) { t = than(inp); t.can = +inp.can; ctx.t = t; }
+    const thuTu = [...V.uu, ...Object.keys(K.THUOC).filter(k => !V.uu.includes(k))];
+    const dung = [], han = [], khong = [], chuaLam = [];
+    const OL = {}; for (const [k, os, muc, ly] of K.O_LUAT) if (os.includes(o)) OL[k] = [muc, ly];
+    const ESBL_HAN = ['pip-tazo', 'cefepime', 'cefop-sul', 'amox-clav', 'ampi-sul'];
+    for (const k of thuTu) {
+      const T = K.THUOC[k], st = g(k), suy = kq[k] && kq[k].suy;
+      if (!T.dt.length) continue;
+      if (tn.has(k)) { if (st) khong.push({ k, ten: T.ten, ly: 'Kháng tự nhiên' + (st === 'S' ? ' (phiếu ghi S cũng không dùng)' : '') }); continue; }
+      if (V.gram === '+' && ['ceftazidime', 'aztreonam', 'colistin', 'polymyxin-b'].includes(k)) continue;
+      if (V.gram === '-' && ['oxacillin', 'vancomycin', 'teicoplanin', 'linezolid', 'daptomycin', 'clindamycin', 'rifampicin'].includes(k)) continue;
+      if (!st) { if (V.uu.includes(k)) chuaLam.push(T.ten); continue; }
+      if (st === 'R') { khong.push({ k, ten: T.ten, ly: suy || 'Kháng (R)' }); continue; }
+      const id = T.dt[0];
+      if (ctx.t || ctx.hd) { const ly = biLoai(id, Object.assign({}, ctx, { t: ctx.t || { crcl: 0 } })); if (ly) { khong.push({ k, ten: T.ten, ly: 'Bệnh nhân: ' + ly }); continue; } }
+      else if (ctx.diUng !== 'khong') { const ly = biLoai(id, Object.assign({}, ctx, { t: { crcl: 999 } })); if (ly) { khong.push({ k, ten: T.ten, ly: 'Bệnh nhân: ' + ly }); continue; } }
+      const ols = OL[k];
+      if (ols && ols[0] === 'cam') { khong.push({ k, ten: T.ten, ly: 'Ổ nhiễm: ' + ols[1] }); continue; }
+      const lyHan = [];
+      if (ols) lyHan.push(ols[1]);
+      if (st === 'I') lyHan.push(o === 'bq' ? 'trung gian (I): dùng được cho bàng quang vì thuốc cô đặc trong nước tiểu, dùng liều cao' : 'trung gian (I): chỉ dùng liều cao/truyền kéo dài, ưu tiên thuốc nhạy khác');
+      if (co.esbl && o !== 'bq' && ESBL_HAN.includes(k)) lyHan.push('nghi ESBL: không ưu tiên cho nhiễm khuẩn ngoài bàng quang dù S');
+      if (inp.vk === 'ampc' && o !== 'bq' && ['ceftriaxone', 'cefotaxime', 'ceftazidime', 'pip-tazo'].includes(k)) lyHan.push('nguy cơ bật AmpC trong điều trị; dùng cefepime');
+      if (co.mssa && ['vancomycin', 'teicoplanin', 'daptomycin', 'linezolid'].includes(k)) lyHan.push('MSSA: kém hơn oxacillin/cefazolin, chỉ dùng khi dị ứng beta-lactam');
+      if (co.mssa && ['amox-clav', 'ampi-sul', 'pip-tazo', 'ceftriaxone', 'cefuroxime', 'cefotaxime', 'cefepime', 'meropenem', 'imipenem', 'ertapenem', 'cefop-sul'].includes(k)) lyHan.push('MSSA: dùng thuốc phổ hẹp (oxacillin/cefazolin)');
+      if (!co.esbl && !co.cre && ['ertapenem', 'meropenem', 'imipenem', 'caz-avi', 'colistin', 'polymyxin-b', 'tigecycline'].includes(k) && (V.gram === '-')) {
+        const conHep = V.uu.slice(0, V.uu.indexOf(k)).some(x => g(x) === 'S' && !tn.has(x) && K.THUOC[x].dt.length && !(OL[x] && OL[x][0] === 'cam'));
+        if (conHep) lyHan.push('còn thuốc phổ hẹp hơn nhạy: để dành thuốc này');
+      }
+      if ((inp.vk === 'efa' || inp.vk === 'efm') && g('ampicillin') === 'S' && ['ampi-sul', 'pip-tazo', 'amox-clav', 'imipenem', 'meropenem'].includes(k)) lyHan.push('ampicillin nhạy: dùng ampicillin, không cần phổ rộng hơn');
+      if ((inp.vk === 'efa' || inp.vk === 'efm') && g('ampicillin') === 'S' && ['vancomycin', 'teicoplanin', 'linezolid', 'daptomycin'].includes(k)) lyHan.push('ampicillin nhạy: chỉ dùng khi dị ứng penicillin');
+      if (inp.vk === 'strep' && (g('penicillin') === 'S' || g('ceftriaxone') === 'S') && ['vancomycin', 'linezolid', 'levofloxacin'].includes(k)) lyHan.push('còn beta-lactam nhạy: chỉ dùng khi dị ứng');
+      if ((inp.vk === 'sau' || inp.vk === 'cons') && k === 'tmp-smx' && ['mau', 'phoi'].includes(o)) lyHan.push('kém vancomycin/beta-lactam cho nhiễm khuẩn nặng; dùng cho da mô mềm hoặc xuống thang đường uống theo hội chẩn');
+      if (inp.vk === 'steno' && k === 'ceftazidime') lyHan.push('IDSA 2024 không còn khuyến cáo ceftazidime cho S. maltophilia');
+      if (co.crab && ['colistin', 'polymyxin-b', 'tigecycline', 'doxycycline', 'amikacin', 'gentamicin', 'levofloxacin', 'tmp-smx'].includes(k)) lyHan.push('CRAB: chỉ dùng phối hợp, không đơn trị');
+      const lieuT = t || ctx.hd ? lieu(id, t || { crcl: 0, can: +inp.can || 60 }, ctx.hd) : null;
+      if (lieuT) { lieuT.chot = chot(lieuT.lieu, nang); if (lieuT.tinh) { const c = chot(lieuT.tinh, nang); if (c) lieuT.tinh = c.lieu; } }
+      const x = { k, id, ten: T.ten, sir: st, suy, mic: inp.mic && inp.mic[k] || null, lieu: lieuT, duong: D.DRUGS[id].duong, ly: lyHan };
+      (lyHan.length ? han : dung).push(x);
+    }
+    if (!dung.length && !han.length) canhBao.push('Không còn thuốc phù hợp trong danh sách: hội chẩn truyền nhiễm, dược lâm sàng; hỏi phòng vi sinh làm thêm kháng sinh mới.');
+    if (!t && !ctx.hd) ghi.push('Chưa nhập cân nặng, creatinin: chưa tính liều theo thận.');
+    return { vk: V.ten, gram: V.gram, o: (K.O.find(x => x[0] === o) || [o, o])[1], co, de: dung.slice(0, 3), khac: dung.slice(3), han, khong, chuaLam, ghi, canhBao, than: t, nang };
+  }
+  return { than, lieu, loTrinh, D, VANCO, lichHD, chot, docPhieu, ksd };
 });

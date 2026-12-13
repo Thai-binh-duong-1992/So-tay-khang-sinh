@@ -4,7 +4,7 @@ import re, json, html, pathlib, shutil
 import build as B
 import export
 ROOT = B.ROOT; OUT = ROOT/'web'; OUT.mkdir(exist_ok=True)
-CACHE = 'sotay-khangsinh-v9'
+CACHE = 'sotay-khangsinh-v10'
 VAR = {k: f'var(--{k})' for k in ['navy2', 'A', 'B', 'C', 'D', 'E', 'F']}
 css = (ROOT/'web.css').read_text()
 css += '''
@@ -61,7 +61,35 @@ css += '''
 .vtabs{display:flex;gap:6px;margin:0 0 12px;border-bottom:2px solid var(--ln)}
 .vtabs button{flex:1;min-height:46px;border:0;background:none;color:var(--mut);font-weight:700;font-size:15px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
 .vtabs button[aria-selected=true]{color:var(--F);border-bottom-color:var(--F)}
-#vtool [hidden],#ltool [hidden]{display:none!important}
+#vtool [hidden],#ltool [hidden],#ktool [hidden]{display:none!important}
+.tool input[type=text],.tool textarea{font-size:16px;border:1px solid var(--ln);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.tool input[type=text]{height:44px}
+.tool details.gt{margin-top:10px}
+.tool details.gt summary{font-weight:700;color:var(--gh);cursor:pointer;padding:6px 0}
+.tool label.btnf{display:inline-flex;align-items:center;cursor:pointer}
+.tool label.go.btnf{height:48px;padding:0 22px;border-radius:12px;background:var(--F);color:#fff;font-weight:800;font-size:16px}
+.tool label.sec.btnf{height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font-weight:600}
+.kst{font-size:14.5px;color:var(--ink);margin:8px 0 0}
+.kxem{max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--ln);margin-top:8px}
+.kluoi{margin-top:8px}
+.kr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--ln);color:var(--ink)}
+.kr.ocr{background:#fff8e6}
+.kr small{display:block;color:var(--mut);font-size:12px;word-break:break-word}
+.kr .mic,.out .mic{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.sir{display:flex;flex:none;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.sir button{width:40px;height:40px;border:0;border-left:1px solid var(--ln);background:var(--bg);color:var(--ink);font-weight:800;font-size:16px;cursor:pointer}
+.sir button:first-child{border-left:0}
+.sir button.on[data-v=S]{background:#15803d;color:#fff}
+.sir button.on[data-v=I]{background:#d97706;color:#fff}
+.sir button.on[data-v=R]{background:#b3261e;color:#fff}
+.sir button.on.x{background:var(--ln)}
+.out .card.ok{border-left:5px solid #15803d}
+.out .card.bad{border-left:5px solid #b3261e;background:#fdecea;color:#7a1712}
+.out .card.bad h3{color:#7a1712}
+.out .tag.s{background:#15803d}
+.out ol{margin:6px 0;padding-left:22px}
+.out .lk{font-weight:600;color:var(--ink)}
+.out ol li,.out .card ul li{margin:6px 0}
 .out .ld{border:1px solid var(--ln);border-radius:10px;margin:10px 0;overflow:hidden}
 .out .ld .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--hi);color:var(--ink)}
 .out .ld.loc .lh{background:#e3f1ef}
@@ -217,6 +245,42 @@ LTOOL = LTOOL.replace('__CO__', ''.join(f'<label class="ck"><input type="checkbo
 LTOOL = LTOOL.replace('__THUOC__', ''.join(f'<label class="ck"><input type="checkbox" value="{k}">{html.escape(B.DRUGS[k]["ten"])}</label>' for k in B.DRUGS if k in hdlich.HDLICH and not B.DRUGS[k].get('an')))
 LTOOL = LTOOL.replace('__OPTS__', opts)
 
+KTOOL = '''<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>Ảnh được đọc ngay trên điện thoại, không gửi đi đâu, không lưu lại. Nên che tên, mã bệnh nhân trước khi chụp. Luôn soát S/I/R với phiếu gốc.</div>
+<form class="tool" id="ktool" autocomplete="off" onsubmit="return false">
+<fieldset><legend>1. Ảnh phiếu kháng sinh đồ</legend>
+<div class="acts"><label class="go btnf">Chụp ảnh phiếu<input type="file" accept="image/*" capture="environment" id="k-cam" hidden></label><label class="sec btnf">Chọn ảnh có sẵn<input type="file" accept="image/*" id="k-file" hidden></label></div>
+<p class="hint">Chụp thẳng, đủ sáng, cả bảng nằm trong khung, không bóng tay. Lần đầu cần có mạng để tải bộ đọc chữ (khoảng 7 MB); sau đó dùng được khi mất mạng.</p>
+<p class="kst" id="k-tt" aria-live="polite"></p>
+<img id="k-xem" class="kxem" alt="Ảnh phiếu vừa chụp" hidden>
+<details class="gt"><summary>Chữ đọc được, hoặc dán chữ từ phần mềm xét nghiệm</summary><textarea id="k-txt" rows="8" placeholder="Dán kết quả kháng sinh đồ vào đây (mỗi thuốc một dòng), rồi bấm Đọc."></textarea><div class="acts"><button class="sec" id="k-doc" type="button">Đọc từ chữ này</button></div></details>
+</fieldset>
+<fieldset><legend>2. Soát lại vi khuẩn và S/I/R</legend>
+<div class="g"><label class="f">Nhóm vi khuẩn<select id="k-vk"><option value="">Chọn</option>__VK__</select></label>
+<label class="f">Tên loài trên phiếu<input type="text" id="k-loai" placeholder="vd. Klebsiella pneumoniae, MRSA"></label></div>
+<p class="hint">Dòng nền vàng là dòng đọc từ ảnh, kèm chữ gốc để so. Bấm S, I, R để sửa; “–” là chưa làm.</p>
+<div id="k-luoi" class="kluoi"></div>
+<div class="acts"><button class="sec" id="k-them" type="button">Hiện tất cả thuốc</button></div>
+</fieldset>
+<fieldset><legend>3. Ổ nhiễm và bệnh nhân</legend>
+<label class="f">Ổ nhiễm<select id="k-o">__O__</select></label>
+<div class="g" style="margin-top:10px"><label class="ck"><input type="checkbox" id="k-nang">Nhiễm khuẩn nặng, sốc</label>
+<label class="f">Dị ứng<select id="k-du"><option value="khong">Không ghi nhận</option><option value="pen">Dị ứng penicillin</option><option value="bl">Phản ứng nặng với beta-lactam</option></select></label></div>
+<div class="g" style="margin-top:10px">
+<div class="f"><span style="font-size:14px;font-weight:600">Giới</span><div class="seg"><label><input type="radio" name="kgioi" value="nam" checked>Nam</label><label><input type="radio" name="kgioi" value="nu">Nữ</label></div></div>
+<label class="f">Tuổi<input type="number" id="k-tuoi" min="18" max="110" inputmode="numeric"></label>
+<label class="f">Cân nặng (kg)<input type="number" id="k-can" min="25" max="250" step="0.1" inputmode="decimal"></label>
+<label class="f">Chiều cao (cm)<input type="number" id="k-cao" min="120" max="220" inputmode="numeric"></label></div>
+<label class="ck" style="margin-top:10px"><input type="checkbox" id="k-hd">Lọc máu chu kỳ</label>
+<div class="g" id="kw-cr" style="margin-top:10px"><label class="f">Creatinin<div class="row"><input type="number" id="k-cr" min="10" step="0.01" inputmode="decimal"><select id="k-dv"><option value="umol">µmol/L</option><option value="mgdl">mg/dL</option></select></div></label></div>
+<p class="hint">Bỏ trống cân nặng, creatinin thì chỉ chọn thuốc, chưa tính liều.</p>
+</fieldset>
+<div class="acts"><button class="go" id="k-go" type="button">Phân tích</button><button class="sec" id="k-cp" type="button">Sao chép</button><button class="sec" id="k-xoa" type="button">Xóa hết</button></div>
+</form>
+<div class="out" id="k-out" aria-live="polite"></div>'''
+import ksd as KSDM
+KTOOL = KTOOL.replace('__VK__', ''.join(f'<option value="{k}">{html.escape(v["ten"])}</option>' for k, v in KSDM.VK.items()))
+KTOOL = KTOOL.replace('__O__', ''.join(f'<option value="{k}">{html.escape(v)}</option>' for k, v in KSDM.O))
+
 for p in B.P:
     body = B.sub(p['html'])
     if p.get('syn'):
@@ -225,6 +289,8 @@ for p in B.P:
         body = TOOL + '<h2 style="margin-top:28px">Cách công cụ tính</h2>' + body
     if p['id'] == 'd-lich':
         body = LTOOL + '<h2 style="margin-top:28px">Quy tắc xếp giờ</h2>' + body
+    if p['id'] == 'ksd':
+        body = KTOOL + '<h2 style="margin-top:28px">Cách công cụ chọn thuốc</h2>' + body
     if p['id'] == 'vanco-1':
         body = VTOOL + '<h2 style="margin-top:28px">Nguyên tắc và bảng tính sẵn</h2>' + body
     body = re.sub(r'(<table class="t[^"]*".*?</table>)', r'<div class="scroll">\1</div>', body, flags=re.S)
@@ -247,7 +313,7 @@ for s in 'MABCDE':
     side.append(f'<div class="grp" style="--c:{c}"><p class="gh"><span class="sq">{letter}</span>{html.escape(B.SECS[s][0])}</p>{links}</div>')
     cards.append(f'<section class="pc" style="--c:{c}"><header><span class="sq">{letter}</span><h3>{html.escape(B.SECS[s][0])}</h3></header><ul>' + ''.join(f'<li><a href="#{i}">{html.escape(tt[i])}</a></li>' for i in ids) + '</ul></section>')
 
-quick = [('cong-cu', 'Tính lộ trình', 'Cân nặng, creatinin, hội chứng → thuốc, liều', 'E'), ('nkh', 'Nhiễm khuẩn huyết', 'Giờ đầu, phổ rộng', 'B'),
+quick = [('cong-cu', 'Tính lộ trình', 'Cân nặng, creatinin, hội chứng → thuốc, liều', 'E'), ('ksd', 'Chụp kháng sinh đồ', 'Đọc phiếu, chọn thuốc đích, liều', 'E'), ('nkh', 'Nhiễm khuẩn huyết', 'Giờ đầu, phổ rộng', 'B'),
  ('cap', 'Viêm phổi cộng đồng', 'Beta-lactam + macrolide', 'B'), ('hap', 'Viêm phổi bệnh viện', 'Pseudomonas, MRSA', 'B'),
  ('cuti', 'Tiết niệu có biến chứng', '7 ngày, ESBL', 'B'), ('cied-tui', 'Nhiễm khuẩn ổ máy', 'Rút toàn bộ hệ thống', 'C'),
  ('d-lich', 'Lịch kháng sinh lọc máu', '7 ngày theo lịch chạy thận, cách pha', 'D'), ('vanco-1', 'Vancomycin', 'Liều theo AUC, pha, nồng độ', 'E'), ('ie-tu-nhien', 'Viêm nội tâm mạc', 'Kinh nghiệm, ESC 2023', 'C'), ('du-phong', 'Dự phòng cấy máy, TAVI', 'Cefazolin liều đơn', 'C'),
@@ -284,7 +350,8 @@ eng = (ROOT/'engine.js').read_text()
 ui = (ROOT/'ui.js').read_text()
 vui = (ROOT/'vui.js').read_text()
 lui = (ROOT/'lui.js').read_text()
-tooljs = 'window.KSDATA=' + json.dumps(DATA, ensure_ascii=False) + ';window.KSRN=' + json.dumps(RN) + ';\n' + eng + '\n' + ui + '\n' + vui + '\n' + lui
+kui = (ROOT/'kui.js').read_text()
+tooljs = 'window.KSDATA=' + json.dumps(DATA, ensure_ascii=False) + ';window.KSRN=' + json.dumps(RN) + ';\n' + eng + '\n' + ui + '\n' + vui + '\n' + lui + '\n' + kui
 
 page = f'''<!DOCTYPE html>
 <html lang="vi"><head>
@@ -312,6 +379,8 @@ page = f'''<!DOCTYPE html>
 sw = (ROOT/'assets/sw.js').read_text().replace("sotay-suytim-v2", CACHE).replace('Sổ tay suy tim', B.TITLE)
 sw = sw.replace("const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];",
                 f"const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './{B.PDF_NAME}'];")
+sw = sw.replace("    e.respondWith(caches.match(req).then(hit => {\n", "    e.respondWith(caches.match(req).then(hit => {\n      if (hit && url.pathname.includes('/ocr/')) return hit;\n")
+assert '/ocr/' in sw
 assert CACHE in sw and B.PDF_NAME in sw
 (OUT/'sw.js').write_text(sw)
 man = json.loads((ROOT/'assets/manifest.webmanifest').read_text())
@@ -320,5 +389,6 @@ man['background_color'] = man['theme_color'] = '#0f3b3a'
 (OUT/'manifest.webmanifest').write_text(json.dumps(man, ensure_ascii=False, indent=2))
 for f in ['icon-192.png', 'icon-512.png']: shutil.copy(ROOT/'assets'/f, OUT/f)
 shutil.copy(ROOT/B.PDF_NAME, OUT/B.PDF_NAME)
+shutil.rmtree(OUT/'ocr', ignore_errors=True); shutil.copytree(ROOT.parent/'ocr', OUT/'ocr')  # bộ đọc chữ (tesseract.js, Apache-2.0) để ở gốc kho
 (OUT/'.nojekyll').write_text('')
 print('web ok', len(page)//1024, 'KB; cache', CACHE)
