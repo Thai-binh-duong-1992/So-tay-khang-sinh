@@ -1,0 +1,207 @@
+# -*- coding: utf-8 -*-
+"""Tạo bản web từ cùng nguồn nội dung (chạy sau build.py và node pdf.js)."""
+import re, json, html, pathlib, shutil
+import build as B
+import export
+ROOT = B.ROOT; OUT = ROOT/'web'; OUT.mkdir(exist_ok=True)
+CACHE = 'sotay-khangsinh-v1'
+VAR = {k: f'var(--{k})' for k in ['navy2', 'A', 'B', 'C', 'D', 'E', 'F']}
+css = (ROOT/'web.css').read_text()
+css += '''
+.paper .box-s{display:inline-block;font-size:12px;font-weight:800;padding:0 6px;border-radius:4px}
+.paper .warn-s{background:#fdecea;color:#b3261e;border-left:4px solid #b3261e}.paper .key-s{background:#e8eef6;color:#16324f;border-left:4px solid #16324f}
+.paper .qrbox{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:14px;margin:8px 0 14px}
+.paper .qrbox svg{width:150px;height:150px;background:#fff;border-radius:8px}
+@media (max-width:600px){.paper .qrbox{grid-template-columns:1fr}}
+.paper .fb.fill a.xt{color:#fff}
+.paper p.mo{font-style:italic;color:var(--mut)}
+.paper .dz{color:var(--mut);font-weight:400}
+.paper .alt{color:var(--mut);font-size:.88em;font-weight:400}
+.paper tr.grp td{background:var(--hi)!important;font-weight:800;color:var(--c);font-size:.9em}
+.gotool{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 12px;padding:0 16px;border-radius:10px;background:var(--F);color:#fff;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:15px}
+/* ---- công cụ tính ---- */
+.tool{display:grid;gap:14px}
+.tool fieldset{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:0;background:var(--card)}
+.tool legend{font-weight:800;color:var(--gh);padding:0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.tool .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tool label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--ink)}
+.tool input[type=number],.tool select{height:44px;font-size:16px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+.tool .row{display:flex;gap:8px}
+.tool .row select{max-width:110px}
+.tool .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tool .ck input{width:20px;height:20px;flex:none;margin:0}
+.tool .seg{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.tool .seg label{flex:1;text-align:center;padding:10px 6px;cursor:pointer;font-weight:600;font-size:14px;background:var(--bg);color:var(--ink)}
+.tool .seg input{position:absolute;opacity:0;pointer-events:none}
+.tool .seg label:has(input:checked){background:var(--F);color:#fff}
+.tool .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.tool .acts{display:flex;flex-wrap:wrap;gap:10px}
+.tool button.go{height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--F);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.tool button.sec{height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.out{margin-top:6px}
+.out .card{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.out h3{margin:0 0 8px;font-size:17px;color:var(--gh)}
+.out .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.out .kv div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.out .kv b{display:block;font-size:20px;color:var(--ink)}
+.out .kv small{color:var(--mut);font-size:12.5px}
+.out .rx{border-left:5px solid var(--F);background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0}
+.out .rx.them{border-left-color:var(--A)}
+.out .rx .v{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.out .rx .n{font-size:18px;font-weight:800;color:var(--ink);margin:2px 0}
+.out .rx .d{font-weight:600;color:var(--ink)}
+.out .rx .c{margin-top:4px;color:var(--ink)}
+.out .rx .m{font-size:13px;color:var(--mut)}
+.out .rx details{margin-top:6px;font-size:14px;color:var(--ink)}
+.out .rx summary{cursor:pointer;color:var(--A);font-weight:600}
+.out .wa{background:#fdecea;color:#7a1712!important;border-left:5px solid #b3261e;border-radius:10px;padding:10px 12px;margin:8px 0}
+.out .in{background:#fff8e6;color:#5c4300!important;border-left:5px solid #e0a100;border-radius:10px;padding:10px 12px;margin:8px 0}
+.out ul{margin:6px 0;padding-left:20px}
+.out .disc{font-size:13px;color:var(--mut);margin-top:10px}
+.out sup a{color:var(--A);font-weight:700}
+@media print{.top,.side,.tool,.pn2,.fz,.crumb{display:none!important}.out .card{break-inside:avoid}}
+'''
+shell = (ROOT/'shell.js').read_text()
+
+def strip(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
+def nolink(h): return h  # link "trang N" giữ nguyên, định tuyến theo #id
+
+views, idx, seq, tt = [], [], [], {}
+def add_view(id, sec, title, body, pdfpage):
+    name, c = B.SECS[sec]
+    seq.append(id); tt[id] = title
+    idx.append({'id': id, 't': title, 'p': name, 'x': strip(body)[:4000]})
+    pg = f' <span class="pg-no">· Trang {pdfpage} bản PDF</span>' if pdfpage else ''
+    views.append(f'''<article class="view doc" id="v-{id}" data-id="{id}" style="--c:{VAR[c]}" hidden>
+  <p class="crumb">{html.escape(name)}{pg}</p>
+  <h1 class="vt">{html.escape(title)}</h1>
+  <div class="paper">{body}</div>
+  <nav class="pn2" data-for="{id}"></nav>
+</article>''')
+
+TOOL = '''<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>Gợi ý ban đầu cho người lớn. Không thay thế đánh giá lâm sàng, kháng sinh đồ, phác đồ bệnh viện và ý kiến dược lâm sàng. Dữ liệu chỉ xử lý trên máy anh, không gửi đi đâu.</div>
+<form class="tool" id="tool" autocomplete="off" onsubmit="return false">
+<fieldset><legend>Bệnh nhân</legend><div class="g">
+<label class="f">Tuổi (năm)<input type="number" id="t-tuoi" min="18" max="110" inputmode="numeric" placeholder="65"></label>
+<div class="f"><span style="font-size:14px;font-weight:600">Giới</span><div class="seg"><label><input type="radio" name="gioi" value="nam" checked>Nam</label><label><input type="radio" name="gioi" value="nu">Nữ</label></div></div>
+<label class="f">Cân nặng (kg)<input type="number" id="t-can" min="25" max="250" step="0.1" inputmode="decimal" placeholder="60"></label>
+<label class="f">Chiều cao (cm)<input type="number" id="t-cao" min="120" max="220" inputmode="numeric" placeholder="160"></label>
+</div></fieldset>
+<fieldset><legend>Thận</legend><div class="g">
+<label class="f">Tình trạng thận<select id="t-tt"><option value="thuong">Không bệnh thận mạn / chưa rõ</option><option value="ckd">Bệnh thận mạn chưa lọc máu</option><option value="hd">Lọc máu chu kỳ (HD 3 lần/tuần)</option></select></label>
+<label class="f" id="w-cr">Creatinin máu<span class="row"><input type="number" id="t-cr" min="10" step="0.01" inputmode="decimal" placeholder="120"><select id="t-dv"><option value="umol">µmol/L</option><option value="mgdl">mg/dL</option></select></span></label>
+</div>
+<label class="ck" id="w-od" style="margin-top:10px"><input type="checkbox" id="t-od">Creatinin đang thay đổi (tổn thương thận cấp hoặc đang hồi phục)</label>
+<p class="hint" id="h-hd" hidden>Lọc máu chu kỳ: công cụ dùng liều theo lọc máu, không cần creatinin.</p></fieldset>
+<fieldset><legend>Vấn đề lâm sàng</legend>
+<label class="f">Hội chứng nhiễm khuẩn<select id="t-hc">__OPTS__</select></label>
+<div class="g" id="t-co" style="margin-top:10px"></div>
+<div class="g" style="margin-top:10px">
+<label class="f">Dị ứng<select id="t-du"><option value="khong">Không ghi nhận</option><option value="pen">Dị ứng penicillin (kể cả phản vệ)</option><option value="bl">Phản ứng nặng với beta-lactam (SJS/TEN, DRESS, phản vệ với cephalosporin)</option></select></label>
+<label class="f">QTc (ms, nếu có)<input type="number" id="t-qtc" min="300" max="700" inputmode="numeric" placeholder="440"></label></div></fieldset>
+<fieldset><legend>Thuốc tim mạch đang dùng</legend><div class="g" id="t-tm">__TM__</div></fieldset>
+<div class="acts"><button class="go" id="t-go" type="button">Tính lộ trình</button><button class="sec" id="t-cp" type="button">Sao chép kết quả</button><button class="sec" id="t-rs" type="button">Xóa</button></div>
+</form>
+<div class="out" id="t-out" aria-live="polite"></div>'''
+
+opts = ''
+for sec in 'BCD':
+    opts += f'<optgroup label="{html.escape(B.SECS[sec][0])}">' + ''.join(f'<option value="{s["id"]}">{html.escape(s["ten"])}</option>' for s in B.SYN if s['sec'] == sec) + '</optgroup>'
+tm = ''.join(f'<label class="ck"><input type="checkbox" value="{k}">{html.escape(v)}</label>' for k, v in B.TIM_MACH)
+TOOL = TOOL.replace('__OPTS__', opts).replace('__TM__', tm)
+
+for p in B.P:
+    body = B.sub(p['html'])
+    if p.get('syn'):
+        body = f'<button class="gotool" data-hc="{p["id"]}" type="button">Tính lộ trình cho bệnh nhân →</button>' + B.sub(B.syn_html(B.SYNMAP[p['id']], web=True))
+    if p['id'] == 'cong-cu':
+        body = TOOL + '<h2 style="margin-top:28px">Cách công cụ tính</h2>' + body
+    body = re.sub(r'(<table class="t[^"]*".*?</table>)', r'<div class="scroll">\1</div>', body, flags=re.S)
+    add_view(p['id'], p['sec'], p['title'], body, B.pno[p['id']])
+refs = '<ol class="ref">' + ''.join(B.ref_items(B.order)) + '</ol>'
+add_view('tai-lieu', 'E', 'Tài liệu tham khảo', refs, B.pno['tai-lieu'])
+add_view('qr', 'E', 'Mã QR & bản PDF', f'''
+<div class="qrbox"><div>{B.qr_svg(B.WEB_URL)}</div><div><p><b>Mã QR của sổ tay này</b> (chia sẻ cho đồng nghiệp quét để mở trên điện thoại).</p>
+<p><a class="btn" href="{B.PDF_NAME}" download>Tải bản PDF {B.TOTAL} trang (khổ A5)</a></p></div></div>
+<div class="box note"><span class="lab">Bản mới nhất</span>Bản web và bản PDF cùng nội dung, cập nhật cùng lúc. Đọc được khi mất mạng sau lần mở đầu; thêm vào màn hình chính để mở như ứng dụng.</div>
+<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>Không thay thế đánh giá lâm sàng, kháng sinh đồ và phác đồ bệnh viện. Chỗ ghi <span class="ck">ĐỐI CHIẾU</span> cần đối chiếu khoa Dược.</div>
+<p class="small">Biên soạn: Khoa Tim mạch Can thiệp, Bệnh viện Đa khoa Hồng Hưng, Tây Ninh.</p>''', B.pno['qr'])
+
+side, cards = [], []
+for s in 'MABCDE':
+    ids = [p['id'] for p in B.P if p['sec'] == s] + (['tai-lieu', 'qr'] if s == 'E' else [])
+    c = VAR[B.SECS[s][1]]; letter = '' if s == 'M' else s
+    links = ''.join(f'<a class="it" href="#{i}">{html.escape(tt[i])}</a>' for i in ids)
+    if s == 'M': links = '<a class="it" href="#home">Trang chủ</a>' + links
+    side.append(f'<div class="grp" style="--c:{c}"><p class="gh"><span class="sq">{letter}</span>{html.escape(B.SECS[s][0])}</p>{links}</div>')
+    cards.append(f'<section class="pc" style="--c:{c}"><header><span class="sq">{letter}</span><h3>{html.escape(B.SECS[s][0])}</h3></header><ul>' + ''.join(f'<li><a href="#{i}">{html.escape(tt[i])}</a></li>' for i in ids) + '</ul></section>')
+
+quick = [('cong-cu', 'Tính lộ trình', 'Cân nặng, creatinin, hội chứng → thuốc, liều', 'E'), ('nkh', 'Nhiễm khuẩn huyết', 'Giờ đầu, phổ rộng', 'B'),
+ ('cap', 'Viêm phổi cộng đồng', 'Beta-lactam + macrolide', 'B'), ('hap', 'Viêm phổi bệnh viện', 'Pseudomonas, MRSA', 'B'),
+ ('cuti', 'Tiết niệu có biến chứng', '7 ngày, ESBL', 'B'), ('cied-tui', 'Nhiễm khuẩn ổ máy', 'Rút toàn bộ hệ thống', 'C'),
+ ('ie-tu-nhien', 'Viêm nội tâm mạc', 'Kinh nghiệm, ESC 2023', 'C'), ('du-phong', 'Dự phòng cấy máy, TAVI', 'Cefazolin liều đơn', 'C'),
+ ('bang-ckd-1', 'Liều theo CrCl', 'Bệnh thận mạn chưa lọc máu', 'D'), ('bang-hd-1', 'Liều khi lọc máu', 'Cho sau lọc', 'D'),
+ ('tuong-tac', 'Tương tác tim mạch', 'QT, DOAC, ticagrelor, statin', 'E'), ('a-khang-thuoc', 'Vi khuẩn đa kháng', 'ESBL, CRE, CRAB, MRSA', 'A')]
+qg = ''.join(f'<a class="q" href="#{i}" style="border-top-color:{VAR[B.SECS[s][1]]}"><b>{t}</b><span>{d}</span></a>' for i, t, d, s in quick)
+
+home = f'''<section class="view" id="v-home" data-id="home" style="max-width:none">
+<div class="hero" style="background:#0f3b3a">{B.PILL}<span class="chip"><img src="{B.LOGO}" alt="Bệnh viện Đa khoa Hồng Hưng"></span>
+<p class="org">Khoa Tim mạch Can thiệp · BVĐK Hồng Hưng</p>
+<h1>Sổ tay sử dụng kháng sinh</h1>
+<p class="lead">Phác đồ kinh nghiệm theo hội chứng, nhiễm khuẩn liên quan tim mạch can thiệp và mạch máu, chỉnh liều ở bệnh thận mạn chưa lọc máu và lọc máu chu kỳ, công cụ tính lộ trình kháng sinh.</p>
+<div class="meta"><span class="pill">IDSA · ESC 2023 · SSC 2021 · EHRA · KDIGO · Bộ Y tế</span><span class="pill g">{B.VERSION}</span></div>
+<div class="hs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q2" type="search" placeholder="Tìm: vancomycin, lọc máu, ESBL, ổ máy…" autocomplete="off" aria-label="Tìm trong sổ tay"><div class="res" id="r2"></div></div>
+<a class="dl" href="#cong-cu" style="margin-right:10px">Mở công cụ tính lộ trình</a>
+<a class="dl" href="{B.PDF_NAME}" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Bản PDF {B.TOTAL} trang</a></div>
+<h2 class="hh">Tra cứu nhanh</h2><div class="qg">{qg}</div>
+<h2 class="hh">Mục lục</h2><div class="pg">{''.join(cards)}</div>
+<div class="hf"><div class="disc">Công cụ hỗ trợ quyết định cho bác sĩ. Đối chiếu kháng sinh đồ và phác đồ của bệnh viện; quyết định cuối cùng thuộc bác sĩ điều trị.</div></div>
+</section>'''
+
+js = '{const IDX=' + json.dumps(idx, ensure_ascii=False) + ';' + shell
+js = re.sub(r'const SEQ=\[.*?\];', 'const SEQ=' + json.dumps(seq, ensure_ascii=False) + ';', js, count=1, flags=re.S)
+js = re.sub(r'const TT=\{.*?\};', 'const TT=' + json.dumps(tt, ensure_ascii=False) + ';', js, count=1, flags=re.S)
+js = js.replace('Sổ tay suy tim', B.TITLE)
+
+DATA = export.data()
+RN = B.RN
+eng = (ROOT/'engine.js').read_text()
+ui = (ROOT/'ui.js').read_text()
+tooljs = 'window.KSDATA=' + json.dumps(DATA, ensure_ascii=False) + ';window.KSRN=' + json.dumps(RN) + ';\n' + eng + '\n' + ui
+
+page = f'''<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{B.TITLE}</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f3b3a"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sổ tay kháng sinh">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>{css}</style></head><body>
+<header class="top" id="top" style="background:#0f3b3a">
+<button class="tb only-m" id="menu" aria-label="Mở mục lục"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Mục lục</button>
+<a class="brand" href="#home"><span class="chip"><img src="{B.LOGO}" alt="BVĐK Hồng Hưng"></span><span class="bt">Sổ tay sử dụng kháng sinh<small>Khoa Tim mạch Can thiệp</small></span></a>
+<span class="grow"></span>
+<div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q1" type="search" placeholder="Tìm: vancomycin, lọc máu…" autocomplete="off" aria-label="Tìm trong sổ tay"><div class="res" id="r1"></div></div>
+<button class="tb only-m" id="sbtn" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="wrap"><aside class="side" id="side" aria-label="Mục lục"><input class="flt" id="flt" type="search" placeholder="Lọc mục lục…" aria-label="Lọc mục lục">{''.join(side)}</aside>
+<main id="main">{home}{''.join(views)}</main></div>
+<script>{js}</script>
+<script>{tooljs}</script></body></html>'''
+(OUT/'index.html').write_text(page)
+
+sw = (ROOT/'assets/sw.js').read_text().replace("sotay-suytim-v2", CACHE).replace('Sổ tay suy tim', B.TITLE)
+sw = sw.replace("const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];",
+                f"const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './{B.PDF_NAME}'];")
+assert CACHE in sw and B.PDF_NAME in sw
+(OUT/'sw.js').write_text(sw)
+man = json.loads((ROOT/'assets/manifest.webmanifest').read_text())
+man['name'] = 'Sổ tay sử dụng kháng sinh – BVĐK Hồng Hưng'; man['short_name'] = 'Sổ tay kháng sinh'
+man['background_color'] = man['theme_color'] = '#0f3b3a'
+(OUT/'manifest.webmanifest').write_text(json.dumps(man, ensure_ascii=False, indent=2))
+for f in ['icon-192.png', 'icon-512.png']: shutil.copy(ROOT/'assets'/f, OUT/f)
+shutil.copy(ROOT/B.PDF_NAME, OUT/B.PDF_NAME)
+(OUT/'.nojekyll').write_text('')
+print('web ok', len(page)//1024, 'KB; cache', CACHE)

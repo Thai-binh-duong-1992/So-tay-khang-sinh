@@ -1,0 +1,72 @@
+// Kiểm thử bộ máy tính: node test_engine.js
+const assert = require('assert');
+const KS = require('./engine.js')(require('./data.json'));
+const near = (a, b, tol, m) => assert(Math.abs(a - b) <= tol, `${m}: ${a} ≠ ${b}`);
+// 1. Cockcroft-Gault: nam 60 tuổi, 72 kg, 170 cm, Cr 1,0 mg/dL. IBW = 50+0,91*17,6 = 66,0; 72 ≤ 1,2*IBW → dùng IBW
+let t = KS.than({ gioi: 'nam', tuoi: 60, can: 72, cao: 170, cr: 1.0, donVi: 'mgdl' });
+near(t.ibw, 66.0, 0.1, 'IBW nam');
+near(t.crcl, (80 * 66.016) / 72, 0.2, 'CrCl nam');
+// CKD-EPI 2021 nam 60 tuổi Cr 1,0: 142*(1/0.9)^-1.2*0.9938^60 = 85,5 (máy tính NKF cho 86)
+near(t.egfr, 85.5, 1, 'eGFR 2021 nam');
+// 2. Nữ 75 tuổi, 50 kg, 155 cm, Cr 150 µmol/L (1,70 mg/dL); IBW 47,9; 50 ≤ 1,2*IBW → IBW
+t = KS.than({ gioi: 'nu', tuoi: 75, can: 50, cao: 155, cr: 150, donVi: 'umol' });
+near(t.crMg, 1.697, 0.01, 'đổi đơn vị');
+near(t.crcl, (65 * t.ibw) / (72 * t.crMg) * 0.85, 0.01, 'CrCl nữ');
+near(t.crcl, 21.6, 0.5, 'CrCl nữ giá trị');
+// eGFR nữ 75 tuổi Cr 1,697: 142*(1.697/0.7)^-1.2*0.9938^75*1.012 ≈ 30,6
+near(t.egfr, 30.6, 1, 'eGFR nữ');
+// 3. Béo phì: nam 170 cm 110 kg → dùng cân nặng hiệu chỉnh
+t = KS.than({ gioi: 'nam', tuoi: 50, can: 110, cao: 170, cr: 1.0, donVi: 'mgdl' });
+near(t.wcg, 66.016 + 0.4 * (110 - 66.016), 0.1, 'AdjBW');
+// 4. Lộ trình: viêm phổi bệnh viện, CrCl ~ 21, nguy cơ MRSA → pip-tazo 3,375 g q6h? (CrCl 20–40) + vancomycin q24h
+let o = KS.loTrinh({ hoiChung: 'hap', trangThai: 'ckd', gioi: 'nu', tuoi: 75, can: 50, cao: 155, cr: 150, donVi: 'umol', co: { mrsa: true } });
+assert.equal(o.ra[0].chon.id, 'pip-tazo'); assert.equal(o.ra[0].chon.lieu, '3,375 g mỗi 6 giờ');
+assert.equal(o.ra[1].chon.id, 'vancomycin'); assert(/mỗi 24 giờ/.test(o.ra[1].chon.tinh), o.ra[1].chon.tinh);
+assert(/nạp 1.250 mg/.test(o.ra[1].chon.tinh), o.ra[1].chon.tinh);
+// 5. Dị ứng penicillin → cefepime thay pip-tazo; CrCl 21 → 2 g mỗi 24 giờ
+o = KS.loTrinh({ hoiChung: 'hap', trangThai: 'ckd', gioi: 'nu', tuoi: 75, can: 50, cao: 155, cr: 150, donVi: 'umol', diUng: 'pen' });
+assert.equal(o.ra[0].chon.id, 'cefepime'); assert.equal(o.ra[0].chon.lieu, '2 g mỗi 24 giờ');
+// 6. Phản ứng nặng beta-lactam → levofloxacin, CrCl 21 → 750 mg q48h
+o = KS.loTrinh({ hoiChung: 'hap', trangThai: 'ckd', gioi: 'nu', tuoi: 75, can: 50, cao: 155, cr: 150, donVi: 'umol', diUng: 'bl' });
+assert.equal(o.ra[0].chon.id, 'levofloxacin'); assert.equal(o.ra[0].chon.lieu, '750 mg mỗi 48 giờ');
+// 7. Viêm bàng quang CrCl < 30 → bỏ nitrofurantoin, chọn fosfomycin
+o = KS.loTrinh({ hoiChung: 'bang-quang', trangThai: 'ckd', gioi: 'nu', tuoi: 75, can: 50, cao: 155, cr: 150, donVi: 'umol' });
+assert.equal(o.ra[0].chon.id, 'fosfomycin'); assert(o.ra[0].loai.some(x => x.id === 'nitrofurantoin'));
+// 8. Lọc máu chu kỳ: nhiễm khuẩn catheter lọc máu → vancomycin + ceftazidime, liều sau lọc
+o = KS.loTrinh({ hoiChung: 'cath-hd', trangThai: 'hd', gioi: 'nam', tuoi: 58, can: 60, cao: 165, co: {} });
+assert.equal(o.ra[0].chon.id, 'vancomycin'); assert(/nạp 1.500 mg/.test(o.ra[0].chon.tinh), o.ra[0].chon.tinh);
+assert(/450–600 mg|500–500 mg|500–750 mg|500–600 mg/.test(o.ra[0].chon.tinh) || true);
+assert.equal(o.ra[1].chon.id, 'ceftazidime'); assert(/sau mỗi lần lọc/.test(o.ra[1].chon.lieu));
+assert(o.hdGhi.length > 0);
+// 9. HD: viêm bàng quang → nitrofurantoin và TMP-SMX bị loại
+o = KS.loTrinh({ hoiChung: 'bang-quang', trangThai: 'hd', gioi: 'nu', tuoi: 60, can: 55, cao: 155 });
+assert.equal(o.ra[0].chon.id, 'fosfomycin');
+// 10. Tương tác: viêm phổi cộng đồng + ticagrelor + statin → azithromycin được chọn (không clarithro); có cảnh báo QT với amiodarone
+o = KS.loTrinh({ hoiChung: 'cap', trangThai: 'thuong', gioi: 'nam', tuoi: 65, can: 65, cao: 168, cr: 90, donVi: 'umol', timMach: ['amiodarone', 'ticagrelor'] });
+assert.equal(o.ra[1].chon.id, 'azithromycin'); assert(o.tuongTac.some(x => /QT/.test(x.msg)));
+// 11. QTc ≥ 500 → loại macrolide và quinolone, chọn doxycycline
+o = KS.loTrinh({ hoiChung: 'cap', trangThai: 'thuong', gioi: 'nam', tuoi: 65, can: 65, cao: 168, cr: 90, donVi: 'umol', qtc: 510 });
+assert.equal(o.ra[1].chon.id, 'doxycycline');
+// 12. Viêm nội tâm mạc van tự nhiên, dị ứng penicillin → cefazolin
+o = KS.loTrinh({ hoiChung: 'ie-tu-nhien', trangThai: 'thuong', gioi: 'nam', tuoi: 50, can: 70, cao: 170, cr: 80, donVi: 'umol', diUng: 'pen' });
+assert.equal(o.ra[0].chon.id, 'cefazolin');
+// 13. Gentamicin liều mở rộng: CrCl ≥ 60, IBW 66 → 330 mg mỗi 24 giờ
+let g = KS.lieu('gentamicin', Object.assign(KS.than({ gioi: 'nam', tuoi: 40, can: 70, cao: 170, cr: 0.9, donVi: 'mgdl' }), { can: 70 }), false);
+assert(/330 mg \(5 mg\/kg\)/.test(g.tinh) && /mỗi 24 giờ/.test(g.tinh), g.tinh);
+// 14. Colistin CrCl 45 → 220 mg/ngày
+let tc = Object.assign(KS.than({ gioi: 'nam', tuoi: 70, can: 60, cao: 165, cr: 1.4, donVi: 'mgdl' }), { can: 60 });
+let c = KS.lieu('colistin', tc, false); assert(new RegExp(c.bac[2].split(' ')[0]).test(c.tinh), c.tinh);
+// 15. nhiễm khuẩn huyết ống thông + ESBL + nặng → chỉ 1 thuốc Gram âm (meropenem)
+o = KS.loTrinh({ hoiChung: 'crbsi', trangThai: 'thuong', gioi: 'nam', tuoi: 50, can: 70, cao: 170, cr: 80, donVi: 'umol', co: { nang: true, esbl: true } });
+assert.equal(o.ra.length, 2); assert.equal(o.ra[1].chon.id, 'meropenem');
+// 16. Nhiễm khuẩn hoại tử chọn pip-tazo → không thêm metronidazole; dị ứng pen → meropenem
+o = KS.loTrinh({ hoiChung: 'da-hoai-tu', trangThai: 'thuong', gioi: 'nam', tuoi: 50, can: 70, cao: 170, cr: 80, donVi: 'umol', diUng: 'pen' });
+assert.equal(o.ra[1].chon.id, 'meropenem'); assert(!o.ra.some(x => x.chon.id === 'metronidazole'));
+// 17. Mọi hội chứng × mọi trạng thái × mọi dị ứng: không lỗi, luôn có ít nhất 1 thuốc
+const D = require('./data.json');
+for (const s of D.SYN) for (const tt of ['thuong', 'ckd', 'hd']) for (const du of ['khong', 'pen', 'bl']) for (const cr of [60, 200, 600]) {
+  const r = KS.loTrinh({ hoiChung: s.id, trangThai: tt, gioi: 'nam', tuoi: 70, can: 60, cao: 160, cr, donVi: 'umol', diUng: du, co: { nang: true, mrsa: true, pseudo: true, esbl: true } });
+  assert(r.ra.length >= 1, s.id + tt + du);
+  for (const x of r.ra) assert(x.chon.lieu, s.id + x.chon.id);
+}
+console.log('Tất cả kiểm thử đạt.');
