@@ -118,11 +118,11 @@ for _p in c0.P:
 def pg(id):
     return next(p for p in c0.P if p['id'] == id)
 SEQ_B = [s['id'] for s in SYN if s['sec'] == 'B']
-ORDER = (['cach-dung','a-nguyen-tac','a-pkpd','a-di-ung','a-khang-thuoc','a-tdm','a-thoi-gian','a-uong'] + SEQ_B +
-         ['c-tong-quan','du-phong','ie-du-phong','ie-tu-nhien','ie-nhan-tao','c-ie-dich','cied-tui','cied-day','cho-choc','graft'] +
+ORDER = (['cach-dung','a-nguyen-tac','a-pkpd','a-di-ung','a-khang-thuoc','a-tdm','a-thoi-gian','a-uong'] + SEQ_B + ['nam-1','nam-2','virus-1','virus-2'] +
+         ['c-tong-quan','du-phong','ie-du-phong','ie-chan-doan','ie-theo-doi','ie-tu-nhien','ie-nhan-tao','c-ie-dich','thap-tim','cied-tui','cied-day','cho-choc','graft'] +
          ['d-uoc-tinh','d-nguyen-tac'] + [f'bang-ckd-{i+1}' for i in range(len(ckd_parts))] +
          ['d-hd'] + [f'bang-hd-{i+1}' for i in range(len(hd_parts))] + ['d-lich','cath-hd','d-than-doc','d-pd-crrt'] +
-         ['cong-cu','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2'] + [f'tdp-{i+1}' for i in range(len(tdp_parts))] + [f'pha-{i+1}' for i in range(len(pha_parts))])
+         ['cong-cu','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2','tuong-tac-3'] + [f'tdp-{i+1}' for i in range(len(tdp_parts))] + [f'pha-{i+1}' for i in range(len(pha_parts))])
 P = []
 for id in ORDER:
     if id in SYNMAP:
@@ -138,7 +138,7 @@ for id in ORDER:
         body = intro + '<table class="t dt"><tr><th style="width:34%">Thuốc</th><th>Liều khi lọc máu chu kỳ</th></tr>' + ''.join(hd_row(k) for k in hd_parts[i]) + '</table>'
         P.append(dict(sec='D', id=id, title='Bảng liều khi lọc máu chu kỳ' + (f' ({i+1}/{len(hd_parts)})'), html=body))
     elif id.startswith('tuong-tac'):
-        half = TIM_MACH[:4] if id == 'tuong-tac' else TIM_MACH[4:]
+        half = {'tuong-tac': TIM_MACH[:3], 'tuong-tac-2': TIM_MACH[3:5], 'tuong-tac-3': TIM_MACH[5:]}[id]
         rowsx = ''
         for key, lab in half:
             msgs = [(code, m) for (code, k2), m in TUONG_TAC.items() if k2 == key]
@@ -146,8 +146,8 @@ for id in ORDER:
             ds = lambda code: ', '.join(DRUGS[x]['ten'].split(' (')[0] for x in VISIBLE if code in DRUGS[x].get('tt', []))
             rowsx += f'<tr class="grp"><td colspan="2">{html.escape(lab)}</td></tr>' + ''.join(f'<tr><td>{html.escape(ds(c))}</td><td>{html.escape(m)}</td></tr>' for c, m in msgs)
         body = '<table class="t tt"><tr><th style="width:30%">Kháng sinh</th><th>Tương tác và xử trí</th></tr>' + rowsx + '</table>'
-        if id == 'tuong-tac-2': body += '<p class="small">Nguồn: nhãn thuốc[[LABEL]], ESC 2023[[ESCIE23]]. Công cụ web tự hiện cảnh báo khi chọn thuốc tim mạch bệnh nhân đang dùng.</p>'
-        P.append(dict(sec='E', id=id, title='Tương tác kháng sinh với thuốc tim mạch' + (' (tiếp)' if id == 'tuong-tac-2' else ''), html=body))
+        if id == 'tuong-tac-3': body += '<p class="small">Nguồn: nhãn thuốc[[LABEL]], ESC 2023[[ESCIE23]]. Công cụ web tự hiện cảnh báo khi chọn thuốc tim mạch bệnh nhân đang dùng.</p>'
+        P.append(dict(sec='E', id=id, title='Tương tác kháng sinh với thuốc tim mạch' + (' (tiếp)' if id != 'tuong-tac' else ''), html=body))
     elif id.startswith('tdp-'):
         i = int(id.split('-')[-1]) - 1
         intro = '<p class="small">Tác dụng phụ quan trọng và cách theo dõi; thời gian truyền tối thiểu. Nguồn: nhãn thuốc[[LABEL]], [[IDSACDI21,PASTERNAK18,PAYNE17,RYBAK20]]. Kháng sinh nguy cơ C. difficile cao: clindamycin, quinolone, cephalosporin thế hệ 3–4, carbapenem.</p>' if i == 0 else ''
@@ -176,7 +176,7 @@ RN = {k: i+1 for i, k in enumerate(order)}
 
 REFS_PER_PAGE = 14
 nref_pages = (len(order) + REFS_PER_PAGE - 1) // REFS_PER_PAGE
-TOC_PAGES = 2
+TOC_PAGES = 3
 pno = {}
 n = 1; n += 1; pno['cach-dung'] = n
 toc_start = n + 1; n += TOC_PAGES
@@ -257,7 +257,7 @@ def build_print():
         if s == 'E': items = items + [dict(id='tai-lieu', title='Tài liệu tham khảo'), dict(id='qr', title='Mã QR: bản web & công cụ tính')]
         rws = ''.join(f'<li><a href="#{p["id"]}"><span>{html.escape(p["title"])}</span><i></i><b>{pno[p["id"]]}</b></a></li>' for p in items)
         groups.append(f'<div class="tg" style="--c:{COL[SECS[s][1]]}"><p class="tgh"><span class="sq">{"" if s=="M" else s}</span>{SECS[s][0]}</p><ul>{rws}</ul></div>')
-    splits = [(0, 4), (4, 6)]
+    splits = [(0, 3), (3, 5), (5, 6)]
     for j, (a, b) in enumerate(splits):
         pages.append(frame(toc_start + j, 'M', 'Mục lục' + (' (tiếp)' if j else ''), ''.join(groups[a:b]), 'toc'))
     for p in P[1:]:

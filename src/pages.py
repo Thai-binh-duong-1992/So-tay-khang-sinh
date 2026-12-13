@@ -347,3 +347,128 @@ page('D', 'd-lich', 'Lọc máu chu kỳ: lập lịch kháng sinh 7 ngày', '''
 __LICH_VD__
 <div class="box warn"><span class="lab">Lưu ý</span>Buổi lọc dời giờ: cho thuốc ngay khi kết thúc buổi lọc thực tế. Màng high-flux, lọc kéo dài, còn nước tiểu tồn dư: đo nồng độ, hội chẩn dược lâm sàng.</div>
 ''')
+
+# =============================== VNTM: chẩn đoán, theo dõi; thấp tim ===============================
+page('C', 'ie-chan-doan', 'Viêm nội tâm mạc: chẩn đoán (Duke-ISCVID 2023)', '''
+<div class="box key"><span class="lab">Nghĩ đến VNTM khi sốt kèm</span>Âm thổi mới; van nhân tạo, TAVI, sửa van, máy tạo nhịp/ICD; tiền sử VNTM; tắc mạch không giải thích được; cấy máu mọc S. aureus, liên cầu, E. faecalis; sốt sau thủ thuật tim mạch can thiệp kéo dài.</div>
+<table class="t">
+<tr><th style="width:24%">Tiêu chuẩn chính</th><th>Nội dung[[DUKE23]]</th></tr>
+<tr><td>Vi sinh</td><td>Vi khuẩn điển hình (S. aureus, S. lugdunensis, E. faecalis, liên cầu trừ phế cầu và S. pyogenes, HACEK, Granulicatella, Abiotrophia, Gemella) ở ≥ 2 bộ cấy máu riêng; vi khuẩn không điển hình ở ≥ 3 bộ. Có van nhân tạo: tụ cầu coagulase âm, Corynebacterium, C. acnes, Candida cũng tính là điển hình. PCR, giải trình tự trên máu hoặc mô; Coxiella IgG pha I ≥ 1:800.</td></tr>
+<tr><td>Hình ảnh</td><td>Siêu âm tim hoặc CT tim: sùi, thủng lá van, phình lá van, áp xe, giả phình, rò; hở van mới; bong van nhân tạo mới. PET-CT FDG: tăng hấp thu bất thường ở van nhân tạo (&gt; 3 tháng sau đặt), ống ghép, dây điện cực.</td></tr>
+<tr><td>Phẫu thuật</td><td>Bằng chứng VNTM khi quan sát trực tiếp trong mổ.</td></tr>
+<tr><th>Tiêu chuẩn phụ</th><th></th></tr>
+<tr><td>Yếu tố thuận lợi</td><td>Tiền sử VNTM, van nhân tạo hoặc TAVI, sửa van, bệnh tim bẩm sinh, hở/hẹp van hơn mức nhẹ, thiết bị điện tử trong buồng tim, bệnh cơ tim phì đại, tiêm chích ma túy.</td></tr>
+<tr><td>Sốt</td><td>&gt; 38,0 °C.</td></tr>
+<tr><td>Mạch máu</td><td>Tắc mạch, nhồi máu phổi nhiễm khuẩn, áp xe não/lách, phình mạch nhiễm khuẩn, xuất huyết nội sọ, xuất huyết kết mạc, tổn thương Janeway, ban xuất huyết mủ.</td></tr>
+<tr><td>Miễn dịch</td><td>Yếu tố dạng thấp dương, nốt Osler, vết Roth, viêm cầu thận phức hợp miễn dịch.</td></tr>
+<tr><td>Vi sinh, hình ảnh, khám</td><td>Cấy dương không đạt tiêu chuẩn chính; PET-CT bất thường &lt; 3 tháng sau đặt van; âm thổi hở van mới khi chưa có siêu âm.</td></tr></table>
+<div class="box note"><span class="lab">Kết luận</span><b>Chắc chắn</b>: 2 chính, hoặc 1 chính + 3 phụ, hoặc 5 phụ (hoặc tiêu chuẩn giải phẫu bệnh). <b>Có thể</b>: 1 chính + 1 phụ, hoặc 3 phụ. <b>Loại trừ</b>: có chẩn đoán khác, hết triệu chứng với kháng sinh ≤ 4 ngày, không thấy tổn thương khi mổ hoặc tử thiết. Đối chiếu bản gốc khi biện luận ca khó.</div>
+''')
+
+page('C', 'ie-theo-doi', 'Viêm nội tâm mạc: cấp, bán cấp, hình ảnh, biến chứng', '''
+<table class="t">
+<tr><th style="width:20%"></th><th>Cấp</th><th>Bán cấp</th></tr>
+<tr><td>Diễn tiến</td><td>Vài ngày; sốt cao, nhiễm độc, sốc</td><td>Vài tuần đến vài tháng; sốt nhẹ, mệt, sụt cân, thiếu máu, lách to</td></tr>
+<tr><td>Vi khuẩn hay gặp</td><td>S. aureus, liên cầu tan huyết β, phế cầu</td><td>Liên cầu nhóm viridans, S. gallolyticus, E. faecalis, HACEK</td></tr>
+<tr><td>Van</td><td>Phá hủy van nhanh, áp xe, ổ di bệnh</td><td>Thường trên van đã tổn thương; hiện tượng miễn dịch (Osler, Roth, viêm cầu thận)</td></tr>
+<tr><td>Kháng sinh</td><td>Ngay sau cấy máu (trong 1 giờ nếu sốc)</td><td>Có thể chờ đủ 3 bộ cấy nếu ổn định</td></tr></table>
+<p class="small">ESC 2023 xếp theo van tự nhiên/van nhân tạo/thiết bị và theo vi khuẩn; “cấp/bán cấp” chỉ giúp nghĩ đến vi khuẩn và mức khẩn[[ESCIE23]].</p>
+<div class="box key"><span class="lab">Cấy máu và hình ảnh</span><ul>
+<li><b>Cấy máu</b>: 3 bộ (hiếu khí + kỵ khí) trước kháng sinh; cấy lại mỗi 24–48 giờ đến khi âm. Thời gian điều trị tính từ <b>ngày cấy máu âm đầu tiên</b> nếu ban đầu dương.</li>
+<li><b>Siêu âm qua thành ngực</b> đầu tiên. <b>Qua thực quản</b> khi: siêu âm thành ngực âm mà vẫn nghi, van nhân tạo hoặc thiết bị, khuẩn huyết S. aureus, hoặc tìm biến chứng. Âm tính mà vẫn nghi: làm lại sau 5–7 ngày.</li>
+<li><b>CT tim</b>: áp xe, giả phình quanh van. <b>PET-CT FDG</b>: nghi VNTM van nhân tạo, thiết bị khi siêu âm chưa kết luận. CT/MRI não khi có dấu thần kinh.</li></ul></div>
+<div class="box warn"><span class="lab">Biến chứng cần tìm mỗi ngày</span><ul>
+<li><b>Áp xe vòng van</b> (nhất là van động mạch chủ, van nhân tạo): PR dài ra, block nhĩ thất mới, block nhánh mới. ECG mỗi ngày trong tuần đầu; có rối loạn dẫn truyền mới: siêu âm qua thực quản ngay.</li>
+<li><b>Sùi</b> &gt; 10 mm kèm tắc mạch, hoặc ≥ 10 mm trên van tự nhiên kèm hở/hẹp nặng: hội chẩn phẫu thuật sớm ({{ie-tu-nhien}}).</li>
+<li><b>Suy tim</b> do hở van cấp: phẫu thuật cấp cứu (&lt; 24 giờ) nếu phù phổi, sốc tim.</li>
+<li><b>Nhiễm khuẩn không kiểm soát</b>: sốt, cấy máu dương sau 7 ngày kháng sinh phù hợp, áp xe lan rộng.</li>
+<li><b>Tắc mạch não</b>: nhiều nhất trong 2 tuần đầu; không dùng tiêu sợi huyết.</li></ul></div>
+''')
+
+page('C', 'thap-tim', 'Thấp tim: chẩn đoán, điều trị, dự phòng thứ phát', '''
+<table class="t">
+<tr><th style="width:26%">Jones 2015</th><th>Vùng nguy cơ trung bình, cao (áp dụng cho Việt Nam)[[JONES15]]</th></tr>
+<tr><td>Tiêu chuẩn chính</td><td>Viêm tim (lâm sàng hoặc chỉ trên siêu âm Doppler); viêm khớp (đơn hoặc đa khớp) hoặc đa đau khớp; múa giật; hồng ban vòng; nốt dưới da.</td></tr>
+<tr><td>Tiêu chuẩn phụ</td><td>Đau một khớp; sốt ≥ 38 °C; tốc độ lắng ≥ 30 mm/giờ hoặc CRP ≥ 3,0 mg/dL; PR kéo dài theo tuổi (nếu không có viêm tim).</td></tr>
+<tr><td>Bằng chứng nhiễm liên cầu nhóm A</td><td>Bắt buộc: ASLO tăng hoặc tăng dần, cấy họng hoặc test nhanh dương tính.</td></tr>
+<tr><td>Kết luận</td><td>Lần đầu: 2 chính, hoặc 1 chính + 2 phụ. Tái phát: 2 chính, 1 chính + 2 phụ, hoặc 3 phụ.</td></tr></table>
+<div class="box key"><span class="lab">Điều trị đợt cấp</span><ul>
+<li><b>Diệt liên cầu</b>: benzathine penicillin G 1,2 triệu đơn vị tiêm bắp một liều (&lt; 27 kg: 600.000 đơn vị); hoặc penicillin V hay amoxicillin uống 10 ngày. Dị ứng penicillin: cephalexin (nếu không phản vệ), azithromycin 5 ngày, clindamycin 10 ngày[[AHARF09]].</li>
+<li><b>Viêm khớp</b>: aspirin hoặc naproxen đến khi hết triệu chứng. <b>Viêm tim nặng</b> (suy tim): điều trị suy tim, cân nhắc corticoid. <b>Múa giật</b>: điều trị triệu chứng.</li></ul></div>
+<table class="t">
+<tr><th style="width:44%">Dự phòng thứ phát: bao lâu</th><th>Thời gian (chọn mốc dài hơn)[[AHARF09]]</th></tr>
+<tr><td>Thấp tim không viêm tim</td><td>5 năm sau đợt cuối hoặc đến 21 tuổi</td></tr>
+<tr><td>Viêm tim, không còn bệnh van</td><td>10 năm hoặc đến 21 tuổi</td></tr>
+<tr><td>Viêm tim, còn bệnh van (kể cả sau thay van)</td><td>10 năm hoặc đến 40 tuổi; có khi suốt đời</td></tr></table>
+<div class="box note"><span class="lab">Thuốc dự phòng</span>Benzathine penicillin G 1,2 triệu đơn vị tiêm bắp <b>mỗi 4 tuần</b> (mỗi 3 tuần nếu tái phát dù tiêm đúng hẹn). Thay thế: penicillin V 250 mg uống 2 lần/ngày; dị ứng: macrolide. Phòng VNTM khi làm răng là việc riêng ({{ie-du-phong}}), không thay cho dự phòng thấp.</div>
+''')
+
+# =============================== Kháng nấm, kháng virus ===============================
+page('B', 'nam-1', 'Kháng nấm: nấm Candida máu & VNTM do nấm', '''
+<div class="box key"><span class="lab">Nghĩ đến Candida xâm lấn khi</span>Sốt hoặc sốc không đáp ứng kháng sinh phổ rộng &gt; 72 giờ, có catheter trung tâm, nuôi ăn tĩnh mạch, sau mổ bụng, lọc máu, ECMO, dùng kháng sinh phổ rộng kéo dài, Candida ở nhiều vị trí.</div>
+<table class="t">
+<tr><th style="width:24%">Tình huống</th><th>Phác đồ[[IDSACAND16]]</th></tr>
+<tr><td>Candida máu, khởi đầu</td><td><b>Echinocandin</b>: caspofungin nạp 70 mg rồi 50 mg/ngày; hoặc micafungin 100 mg/ngày; hoặc anidulafungin nạp 200 mg rồi 100 mg/ngày. Fluconazole nạp 800 mg rồi 400 mg/ngày chỉ khi không nặng và ít khả năng kháng.</td></tr>
+<tr><td>Xuống thang</td><td>Sau 5–7 ngày: lâm sàng ổn, cấy máu lại âm, chủng nhạy → fluconazole 400 mg/ngày (C. glabrata nhạy liều cao: 800 mg/ngày).</td></tr>
+<tr><td>Thời gian</td><td><b>14 ngày</b> từ ngày cấy máu âm đầu tiên, khi hết triệu chứng và không có ổ di bệnh.</td></tr>
+<tr><td>VNTM do Candida</td><td>Amphotericin B liposome 3–5 mg/kg/ngày ± flucytosine, hoặc echinocandin liều cao (caspofungin hoặc micafungin 150 mg/ngày). <b>Thay van</b>; sau đó fluconazole 400–800 mg/ngày ≥ 6 tuần sau mổ. Van nhân tạo không mổ được: fluconazole kéo dài suốt đời.</td></tr>
+<tr><td>Nhiễm nấm thiết bị (máy tạo nhịp, ICD)</td><td>Rút toàn bộ hệ thống. Ổ máy: 4 tuần sau rút; dây điện cực: ≥ 6 tuần sau rút.</td></tr></table>
+<div class="box warn"><span class="lab">Việc bắt buộc với Candida máu</span><ul>
+<li><b>Rút catheter</b> tĩnh mạch trung tâm sớm (nếu là nguồn nghi ngờ).</li>
+<li>Cấy máu lại mỗi ngày hoặc cách ngày đến khi âm.</li>
+<li><b>Khám đáy mắt</b> trong tuần đầu (viêm nội nhãn).</li>
+<li>Siêu âm tim (qua thực quản nếu cấy máu dương kéo dài hoặc có van nhân tạo, thiết bị).</li>
+<li>Định danh loài và kháng nấm đồ (C. auris, C. glabrata, C. krusei kháng fluconazole).</li></ul></div>
+''')
+
+page('B', 'nam-2', 'Kháng nấm: liều theo thận & tương tác thuốc tim mạch', '''
+<table class="t">
+<tr><th style="width:24%">Thuốc</th><th>Bệnh thận mạn, lọc máu</th><th style="width:34%">Lưu ý</th></tr>
+<tr><td>Fluconazole</td><td>CrCl ≤ 50: nạp đủ, sau đó 50% liều. Lọc máu: 100% liều sau mỗi buổi lọc.</td><td>Bị lọc mạnh; kéo dài QT.</td></tr>
+<tr><td>Echinocandin</td><td>Không chỉnh theo thận, không bị lọc.</td><td>Lựa chọn an toàn nhất ở bệnh thận, lọc máu, đang dùng nhiều thuốc tim mạch.</td></tr>
+<tr><td>Amphotericin B liposome</td><td>Không chỉnh, nhưng độc thận.</td><td>Bù NaCl, K⁺, Mg²⁺; tránh dạng thường (deoxycholate).</td></tr>
+<tr><td>Voriconazole TM</td><td>CrCl &lt; 50: chất mang cyclodextrin tích lũy → dùng đường uống nếu được.</td><td>Đo nồng độ đáy; nhiều tương tác.</td></tr></table>
+<table class="t tt">
+<tr><th style="width:26%">Thuốc tim mạch</th><th>Với nhóm azole (fluconazole, voriconazole, itraconazole, posaconazole)[[LABEL]]</th></tr>
+<tr><td>Warfarin</td><td>Fluconazole ức chế CYP2C9: INR tăng rõ, thường phải giảm liều; kiểm INR sau 3–5 ngày.</td></tr>
+<tr><td>Clopidogrel</td><td>Fluconazole, voriconazole ức chế CYP2C19: giảm hoạt hóa. Vừa đặt stent: ưu tiên echinocandin.</td></tr>
+<tr><td>Ticagrelor</td><td>Voriconazole, itraconazole, posaconazole: chống chỉ định. Fluconazole: tăng nồng độ, theo dõi chảy máu.</td></tr>
+<tr><td>DOAC</td><td>Itraconazole, voriconazole, posaconazole: tránh với rivaroxaban, apixaban. Fluconazole: thận trọng.</td></tr>
+<tr><td>Statin</td><td>Simvastatin, atorvastatin tăng mạnh (tiêu cơ vân): tạm ngừng hoặc đổi rosuvastatin, pravastatin.</td></tr>
+<tr><td>Amiodarone, thuốc kéo dài QT</td><td>Cộng dồn kéo dài QT: ECG, K⁺, Mg²⁺; cân nhắc echinocandin.</td></tr>
+<tr><td>Digoxin, chẹn kênh canxi</td><td>Itraconazole tăng digoxin; azole tăng nồng độ amlodipine, nifedipine (phù, tụt huyết áp).</td></tr></table>
+<p class="small">Công cụ web tự hiện tương tác khi chọn fluconazole và thuốc tim mạch bệnh nhân đang dùng.</p>
+''')
+
+page('B', 'virus-1', 'Kháng virus: cúm, herpes & zona', '''
+<div class="box key"><span class="lab">Cúm[[IDSAFLU18]]</span><ul>
+<li><b>Ai cần thuốc</b>: mọi bệnh nhân nằm viện (bất kể số ngày khởi phát), người có bệnh tim mạch, ≥ 65 tuổi, bệnh thận mạn, suy giảm miễn dịch. Bắt đầu càng sớm càng tốt, không chờ xét nghiệm khi nghi ngờ cao.</li>
+<li><b>Oseltamivir</b> 75 mg uống mỗi 12 giờ × 5 ngày. CrCl 31–60: 30 mg mỗi 12 giờ; 11–30: 30 mg mỗi 24 giờ; lọc máu chu kỳ: 30 mg sau mỗi buổi lọc[[LABEL]].</li>
+<li>Viêm phổi nặng sau cúm: nghĩ đến bội nhiễm S. aureus (kể cả MRSA), phế cầu, liên cầu nhóm A.</li>
+<li>Cúm làm tăng nguy cơ nhồi máu cơ tim trong tuần đầu; tiêm vắc-xin cúm hằng năm cho bệnh nhân tim mạch.</li></ul></div>
+<table class="t">
+<tr><th style="width:24%">Bệnh</th><th>Phác đồ (người lớn, thận bình thường)[[LABEL]]</th></tr>
+<tr><td>Zona khu trú</td><td>Valaciclovir 1 g uống mỗi 8 giờ × 7 ngày, bắt đầu trong 72 giờ đầu phát ban. CrCl 30–49: 1 g mỗi 12 giờ; 10–29: 1 g mỗi 24 giờ; &lt; 10 hoặc lọc máu: 500 mg mỗi 24 giờ (sau lọc).</td></tr>
+<tr><td>Zona lan tỏa, zona mắt nặng, suy giảm miễn dịch</td><td>Aciclovir TM 10 mg/kg mỗi 8 giờ (cân nặng lý tưởng nếu béo phì).</td></tr>
+<tr><td>Viêm não do HSV</td><td>Aciclovir TM 10 mg/kg mỗi 8 giờ × 14–21 ngày.</td></tr>
+<tr><td>Aciclovir TM theo CrCl</td><td>25–50: mỗi 12 giờ; 10–24: mỗi 24 giờ; &lt; 10: 50% liều mỗi 24 giờ; lọc máu: cho sau lọc.</td></tr></table>
+<div class="box warn"><span class="lab">Aciclovir, valaciclovir ở bệnh thận</span>Độc thần kinh (lú lẫn, ảo giác, run, giật cơ) và tổn thương thận do tinh thể: bù đủ nước, truyền ≥ 1 giờ, creatinin mỗi 1–2 ngày. Sau thuốc cản quang: tăng nguy cơ tổn thương thận cấp.</div>
+''')
+
+page('B', 'virus-2', 'Kháng virus: COVID-19 & thuốc tim mạch', '''
+<table class="t">
+<tr><th style="width:26%">Thuốc</th><th>Liều, chỉnh theo thận</th></tr>
+<tr><td>Nirmatrelvir/ritonavir <span class="ck">ĐỐI CHIẾU</span></td><td>300/100 mg uống mỗi 12 giờ × 5 ngày, trong 5 ngày đầu. eGFR 30–59: 150/100 mg mỗi 12 giờ. eGFR &lt; 30, lọc máu: đối chiếu nhãn hiện hành[[LABEL]].</td></tr>
+<tr><td>Remdesivir</td><td>200 mg TM ngày 1, sau đó 100 mg/ngày (3 ngày ngoại trú nguy cơ cao; 5 ngày nằm viện). Nhãn hiện hành không chỉnh theo thận. Theo dõi nhịp chậm xoang, men gan.</td></tr>
+<tr><td>Molnupiravir</td><td>800 mg uống mỗi 12 giờ × 5 ngày; không chỉnh theo thận, gần như không tương tác.</td></tr></table>
+<table class="t tt">
+<tr><th style="width:28%">Thuốc tim mạch</th><th>Với nirmatrelvir/ritonavir (ức chế mạnh CYP3A4, P-gp)</th></tr>
+<tr><td>Ticagrelor</td><td>Không dùng cùng (tăng nồng độ, chảy máu).</td></tr>
+<tr><td>Clopidogrel</td><td>Giảm hoạt hóa: tránh ở bệnh nhân vừa đặt stent.</td></tr>
+<tr><td>Rivaroxaban, apixaban</td><td>Tăng nồng độ: tránh, hoặc tạm chuyển heparin trọng lượng phân tử thấp.</td></tr>
+<tr><td>Statin</td><td>Simvastatin, lovastatin: ngừng từ 12 giờ trước đến 5 ngày sau. Atorvastatin, rosuvastatin: tạm ngừng hoặc giảm liều.</td></tr>
+<tr><td>Thuốc chống loạn nhịp</td><td>Chống chỉ định amiodarone, dronedarone, flecainide, propafenone, quinidine, ranolazine.</td></tr>
+<tr><td>Eplerenone</td><td>Chống chỉ định (tăng kali).</td></tr>
+<tr><td>Warfarin, digoxin, chẹn kênh canxi</td><td>INR dao động; tăng digoxin; tăng amlodipine, nifedipine: theo dõi, giảm liều.</td></tr></table>
+<div class="box key"><span class="lab">Bệnh nhân sau can thiệp mạch vành đang dùng ticagrelor hoặc clopidogrel</span>Ưu tiên <b>remdesivir</b> hoặc <b>molnupiravir</b> thay vì nirmatrelvir/ritonavir. Tra thêm công cụ tương tác COVID-19 của Đại học Liverpool trước khi kê.</div>
+''')
