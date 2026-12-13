@@ -52,7 +52,7 @@
       }
       h += '</div>';
     }
-    h += '</div><div class="card"><h3>Liều và cách pha từng thuốc</h3>';
+    h += '</div><div class="card"><h3>Liều và cách pha từng thuốc</h3><p class="m">Truyền tay: giọt/phút = mL/giờ × số giọt/mL ÷ 60. Dây 20 giọt/mL: giọt/phút = mL/giờ ÷ 3 (ví dụ 100 mL trong 30 phút = 200 mL/giờ ≈ 67 giọt/phút).</p>';
     for (const x of o.thuoc) {
       h += `<div class="rx"><div class="n">${esc(x.ten)}${x.dc ? ' <span class="ck">ĐỐI CHIẾU</span>' : ''}</div><div class="d">${esc(x.cach)}</div>`;
       if (x.pha) h += `<ul style="margin:6px 0 0"><li><b>Dạng:</b> ${esc(x.pha.lo)}</li><li><b>Hoàn nguyên:</b> ${esc(x.pha.hn)}</li><li><b>Pha loãng:</b> ${esc(x.pha.pha)}</li><li><b>Thời gian truyền:</b> ${esc(x.pha.tg)}</li>${x.pha.kv ? `<li><b>Lưu ý:</b> ${esc(x.pha.kv)}</li>` : ''}</ul>`;

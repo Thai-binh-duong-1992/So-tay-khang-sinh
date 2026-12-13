@@ -104,8 +104,8 @@ _tab = _node("const V=KS.VANCO,o=[];for(const w of %s){const r=[];for(const c of
 VANCO_BANG = '<table class="t dose"><tr><th>Cân nặng</th><th>Liều nạp</th>' + ''.join(f'<th>CrCl {c}</th>' for c in _C) + '</tr>' + ''.join(
     f'<tr><td>{w} kg</td><td>{n:,} mg</td>'.replace(',', '.') + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for w, n, r in _tab) + '</table>'
 _pha = _node("const V=KS.VANCO;console.log(JSON.stringify([500,750,1000,1250,1500,1750,2000,2500].map(d=>[d,V.vPha(d,'nv'),V.vPha(d,'tt')])))")
-VANCO_PHA = '<table class="t dose"><tr><th>Liều</th><th>Ngoại vi: thể tích</th><th>Thời gian</th><th>mL/giờ</th><th>Trung tâm: thể tích</th><th>mL/giờ</th></tr>' + ''.join(
-    f'<tr><td>{d:,} mg</td><td>{a["the"]} mL</td><td>{a["phut"]} phút</td><td>{round(a["mlGio"])}</td><td>{b["the"]} mL</td><td>{round(b["mlGio"])}</td></tr>'.replace(',', '.') for d, a, b in _pha) + '</table>'
+VANCO_PHA = '<table class="t dose"><tr><th>Liều</th><th>Ngoại vi: thể tích</th><th>Thời gian</th><th>mL/giờ</th><th>Giọt/phút*</th><th>Trung tâm: thể tích</th><th>mL/giờ</th></tr>' + ''.join(
+    f'<tr><td>{d:,} mg</td><td>{a["the"]} mL</td><td>{a["phut"]} phút</td><td>{round(a["mlGio"])}</td><td>{round(a["mlGio"] * 20 / 60)}</td><td>{b["the"]} mL</td><td>{round(b["mlGio"])}</td></tr>'.replace(',', '.') for d, a, b in _pha) + '</table><p class="small">*Truyền tay, dây 20 giọt/mL: giọt/phút = mL/giờ ÷ 3. Dây 15 giọt/mL: mL/giờ ÷ 4; vi giọt 60 giọt/mL: bằng số mL/giờ.</p>'
 _lich = _node("console.log(JSON.stringify(KS.lichHD({gioi:'nam',can:60,cao:165,ngayLoc:[1,3,5],homNay:7,gioNay:21.5,gioLoc:7,dai:4,thuoc:['meropenem','vancomycin'],nang:true}).ngay.slice(0,4)))")
 LICH_VD = '<table class="t dose"><tr><th style="width:24%">Ngày</th><th style="width:12%">Giờ</th><th>Thuốc, liều</th></tr>' + ''.join(
     ''.join(f'<tr><td>{n["thu"] + (" · lọc " + n["loc"]["tu"] + "–" + n["loc"]["den"] if n["loc"] else "") if j == 0 else ""}</td><td>{e["gio"]}</td><td>{e["ten"]} {e["lieu"]}{" · " + e["ghi"] if e["ghi"] else ""}</td></tr>' for j, e in enumerate(n['ev'])) for n in _lich) + '</table>'

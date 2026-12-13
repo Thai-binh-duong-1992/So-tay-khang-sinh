@@ -4,7 +4,7 @@ import re, json, html, pathlib, shutil
 import build as B
 import export
 ROOT = B.ROOT; OUT = ROOT/'web'; OUT.mkdir(exist_ok=True)
-CACHE = 'sotay-khangsinh-v8'
+CACHE = 'sotay-khangsinh-v9'
 VAR = {k: f'var(--{k})' for k in ['navy2', 'A', 'B', 'C', 'D', 'E', 'F']}
 css = (ROOT/'web.css').read_text()
 css += '''
@@ -73,6 +73,9 @@ css += '''
 .out .le small{color:var(--mut)}
 .tool .dn{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
 .tool input[type=time]{height:44px;font-size:16px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+.out details.gt{margin-top:10px;background:#f3f7fb;border-radius:10px;padding:8px 12px;color:var(--ink);font-size:14.5px}
+.out details.gt summary{font-weight:700;color:var(--gh);cursor:pointer}
+.out details.gt li{margin:6px 0}
 .out .disc{font-size:13px;color:var(--mut);margin-top:10px}
 .out sup a{color:var(--A);font-weight:700}
 @media print{.top,.side,.tool,.pn2,.fz,.crumb{display:none!important}.out .card{break-inside:avoid}}
@@ -141,6 +144,7 @@ VTOOL = '''<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>T
 <label class="f">Tình trạng nhiễm khuẩn<select id="v-nhiem"><option value="nang">Nặng: khuẩn huyết, VNTM, viêm phổi, xương khớp, TKTW, sốc</option><option value="vua">Không nặng: da mô mềm, nhiễm khuẩn khu trú</option></select></label>
 <label class="f">Cách truyền<select id="v-ct"><option value="ngatquang">Ngắt quãng (mỗi 8–48 giờ)</option><option value="lientuc">Liên tục 24 giờ</option></select></label>
 <label class="f">Đường truyền<select id="v-duong"><option value="nv">Ngoại vi (≤ 5 mg/mL)</option><option value="tt">Tĩnh mạch trung tâm (≤ 10 mg/mL)</option></select></label>
+<label class="f">Dây truyền (khi truyền tay)<select id="v-day"><option value="20" selected>20 giọt/mL (dây thường)</option><option value="15">15 giọt/mL</option><option value="60">60 giọt/mL (vi giọt)</option></select></label>
 </div></fieldset>
 <div class="acts"><button class="go" id="v-go" type="button">Tính liều khởi đầu</button></div>
 </form><div class="out" id="v-out1" aria-live="polite"></div></div>

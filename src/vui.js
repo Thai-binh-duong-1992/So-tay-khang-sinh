@@ -18,10 +18,20 @@
   const veMode = () => { const m = val('#h-mode'); root.querySelectorAll('[data-m]').forEach(x => x.hidden = !x.dataset.m.split(' ').includes(m)); };
   $('#h-mode').addEventListener('change', veMode);
 
+  // giọt/phút = mL/giờ × số giọt/mL ÷ 60
+  const giot = mlGio => { const h = +(($('#v-day') || {}).value || 20); return { gp: Math.round(mlGio * h / 60), h }; };
+  const giotTxt = mlGio => { const g = giot(mlGio); return `<b>${g.gp} giọt/phút</b> (dây ${g.h} giọt/mL)`; };
   function phaTxt(dose, duong) {
     const p = V.vPha(dose, duong);
-    return `${f0(dose)} mg: ${p.lo1g > 0 && dose % 1000 === 0 ? p.lo1g + ' lọ 1 g' : p.lo500 + ' lọ 500 mg'}, hoàn nguyên rồi pha vào <b>${p.the} mL</b> NaCl 0,9% hoặc G5% (${f1(p.nongDo)} mg/mL); truyền <b>${p.phut} phút</b> = <b>${f0(p.mlGio)} mL/giờ</b>.`;
+    return `${f0(dose)} mg: ${p.lo1g > 0 && dose % 1000 === 0 ? p.lo1g + ' lọ 1 g' : p.lo500 + ' lọ 500 mg'}, hoàn nguyên rồi pha vào <b>${p.the} mL</b> NaCl 0,9% hoặc G5% (${f1(p.nongDo)} mg/mL); truyền <b>${p.phut} phút</b> = <b>${f0(p.mlGio)} mL/giờ</b> (bơm tiêm điện, máy truyền) ≈ ${giotTxt(p.mlGio)} nếu truyền tay.`;
   }
+  const GIAITHICH = `<details class="gt" open><summary>Các chỉ số trên nghĩa là gì?</summary><ul>
+<li><b>AUC₂₄</b> (diện tích dưới đường cong nồng độ–thời gian trong 24 giờ, đơn vị mg·giờ/L): tổng lượng vancomycin cơ thể “tiếp xúc” trong một ngày, bằng tổng liều 24 giờ chia cho độ thanh thải. Đây là chỉ số dự báo hiệu quả và độc thận tốt nhất. <b>Đích 400–600</b>: dưới 400 dễ thất bại điều trị MRSA; trên 600 tăng nguy cơ tổn thương thận cấp.</li>
+<li><b>Đỉnh (Cmax)</b>: nồng độ cao nhất, đo 1–2 giờ sau khi <b>truyền xong</b>. Không chỉnh liều theo đỉnh đơn độc; dùng cùng đáy để tính AUC của chính bệnh nhân.</li>
+<li><b>Đáy (Cmin)</b>: nồng độ thấp nhất, lấy máu <b>ngay trước liều kế tiếp</b> (trong 30 phút). Đáy 10–15 mg/L thường tương ứng AUC 400–600; không còn nhắm đáy 15–20 vì tăng độc thận.</li>
+<li><b>Bình nguyên (trạng thái ổn định)</b>: lúc lượng thuốc vào bằng lượng thải ra, nồng độ lặp lại giống nhau mỗi liều; đạt sau khoảng 4–5 lần thời gian bán thải. Đo nồng độ lúc này mới phản ánh đúng phác đồ.</li>
+<li><b>Thời gian bán thải (t½)</b>: thời gian để nồng độ giảm một nửa. Thận càng kém, t½ càng dài, khoảng cách liều càng xa.</li>
+<li><b>Độ thanh thải (CL)</b>: lượng máu được “làm sạch” thuốc mỗi giờ, phụ thuộc chủ yếu vào CrCl. <b>Thể tích phân bố (Vd)</b>: quyết định liều nạp, tính theo cân nặng.</li></ul></details>`;
   function benhNhan() {
     const i = { tuoi: +val('#v-tuoi'), gioi: root.querySelector('input[name=vgioi]:checked').value, can: +val('#v-can'), cao: +val('#v-cao'),
       trangThai: val('#v-tt'), cr: +val('#v-cr'), donVi: val('#v-dv'), nhiem: val('#v-nhiem'), cachTruyen: val('#v-ct'), duong: val('#v-duong') };
@@ -47,14 +57,14 @@
     let h = '<div class="card"><h3>Ước tính động học (mô hình quần thể Matzke)</h3><div class="kv">';
     h += i.trangThai === 'hd' ? '<div><small>Thận</small><b>Lọc máu chu kỳ</b></div>' : `<div><small>CrCl dùng để tính</small><b>${f0(i.crcl)} mL/phút</b>${i.t ? '<small>Cockcroft-Gault, ' + esc(i.t.wcgTen) + '</small>' : '<small>nhập trực tiếp</small>'}</div>`;
     if (i.trangThai !== 'hd') h += `<div><small>Độ thanh thải vancomycin</small><b>${f1(p.cl)} L/giờ</b></div><div><small>Thể tích phân bố</small><b>${f0(p.vd)} L</b><small>${f1(p.vdkg)} L/kg</small></div><div><small>Thời gian bán thải</small><b>${f1(p.thalf)} giờ</b><small>bình nguyên sau ≈ ${f0(k.ssGio)} giờ</small></div>`;
-    h += '</div>' + k.canhBao.map(x => '<div class="in">' + esc(x) + '</div>').join('') + '</div>';
+    h += '</div>' + k.canhBao.map(x => '<div class="in">' + esc(x) + '</div>').join('') + GIAITHICH + '</div>';
     h += `<div class="rx"><div class="v">Liều nạp · ${k.napMgkg} mg/kg cân nặng thực, tối đa 3 g</div><div class="n">${f0(k.nap)} mg TM, cho ngay</div><div class="c">${phaTxt(k.nap, i.duong)}</div></div>`;
     if (k.hd) {
       h += `<div class="rx them"><div class="v">Duy trì · lọc máu chu kỳ</div><div class="n">${f0(k.duyTri.lo)}${k.duyTri.hi > k.duyTri.lo ? '–' + f0(k.duyTri.hi) : ''} mg sau mỗi buổi lọc</div><div class="c">${phaTxt(k.duyTri.lo, i.duong)}</div></div>`;
     } else if (k.ci) {
       const L = k.lienTuc, tui = V.vPha(L.ngay / 2, i.duong);
       h += `<div class="rx them"><div class="v">Duy trì · truyền liên tục (Css đích 20–25 mg/L)</div><div class="n">${f0(L.ngay)} mg/24 giờ = ${f1(L.mgGio)} mg/giờ</div>`;
-      h += `<div class="c">Bắt đầu ngay sau khi truyền xong liều nạp. Chia 2 túi mỗi 12 giờ: mỗi túi ${f0(L.ngay / 2)} mg trong ${tui.the} mL, chạy <b>${f1(tui.the / 12)} mL/giờ</b>. AUC dự đoán ≈ ${f0(L.aucDuDoan)} mg·h/L.</div></div>`;
+      h += `<div class="c">Bắt đầu ngay sau khi truyền xong liều nạp. Chia 2 túi mỗi 12 giờ: mỗi túi ${f0(L.ngay / 2)} mg trong ${tui.the} mL, chạy <b>${f1(tui.the / 12)} mL/giờ</b> (≈ ${giotTxt(tui.the / 12)}). AUC dự đoán ≈ ${f0(L.aucDuDoan)} mg·h/L.</div></div>`;
     } else if (k.phacDo) {
       const d = k.phacDo;
       h += `<div class="rx them"><div class="v">Duy trì · truyền ngắt quãng, đích AUC 400–600</div><div class="n">${f0(d.dose)} mg mỗi ${d.tau} giờ</div>`;
@@ -99,7 +109,7 @@
     if (r.loi) { out.innerHTML = '<div class="wa">' + esc(r.loi) + '</div>'; return; }
     h = `<div class="card"><h3>Động học của chính bệnh nhân${r.uocTinh ? ' (ước tính từ 1 mẫu)' : ''}</h3><div class="kv">`;
     h += `<div><small>AUC₂₄</small><b>${f0(r.auc)}</b><small>đích 400–600 mg·h/L</small></div><div><small>Đỉnh / đáy (bình nguyên)</small><b>${f1(r.cmax)} / ${f1(r.cmin)}</b><small>mg/L</small></div><div><small>t½ · ke</small><b>${f1(r.thalf)} giờ</b><small>ke ${r.ke.toFixed(3).replace(".", ",")} /giờ</small></div><div><small>CL · Vd</small><b>${f1(r.cl)} L/giờ</b><small>Vd ${f0(r.vd)} L</small></div></div>`;
-    h += `<div class="${r.auc >= 400 && r.auc <= 600 ? 'in' : 'wa'}">${esc(r.ket)}</div></div>`;
+    h += `<div class="${r.auc >= 400 && r.auc <= 600 ? 'in' : 'wa'}">${esc(r.ket)}</div>${GIAITHICH}</div>`;
     if (r.deXuat.length) {
       h += '<div class="card"><h3>Phác đồ mới đề xuất (AUC đích 500)</h3>';
       r.deXuat.forEach((x, j) => { h += `<div class="rx${j ? ' them' : ''}"><div class="v">${j ? 'Thay thế' : 'Ưu tiên'}</div><div class="n">${f0(x.dose)} mg mỗi ${x.tau} giờ</div><div class="m">AUC ≈ ${f0(x.auc)}, đỉnh ≈ ${f1(x.cmax)}, đáy ≈ ${f1(x.cmin)} mg/L</div><div class="c">${phaTxt(x.dose, duong)}</div></div>`; });

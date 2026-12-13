@@ -256,7 +256,7 @@
     const ssh = o.ssGio, tau = o.phacDo ? o.phacDo.tau : 24;
     const lieuThu = Math.max(3, Math.ceil(ssh / tau) + 1);
     o.lieuDoMau = lieuThu;
-    o.mau = `Trạng thái ổn định (bình nguyên) sau khoảng ${Math.round(ssh)} giờ (≈ 4,5 × t½ = ${Math.round(p.thalf * 10) / 10} giờ). Đo 2 mẫu quanh liều thứ ${lieuThu}: đỉnh 1–2 giờ sau khi truyền xong, đáy ngay trước liều kế tiếp. Nhiễm khuẩn nặng: có thể đo sớm 24–48 giờ (ước tính kém chính xác hơn).`;
+    o.mau = `Trạng thái ổn định (bình nguyên) sau khoảng ${Math.round(ssh)} giờ (≈ 4,5 × t½ = ${f1(p.thalf)} giờ). Đo 2 mẫu quanh liều thứ ${lieuThu}: đỉnh 1–2 giờ sau khi truyền xong, đáy ngay trước liều kế tiếp. Nhiễm khuẩn nặng: có thể đo sớm 24–48 giờ (ước tính kém chính xác hơn).`;
     if (can / Math.pow((+i.cao || 170) / 100, 2) >= 30) o.canhBao.push('Béo phì: mô hình theo cân nặng thực có thể ước tính quá Vd; tổng liều ngày thường không quá 4,5 g; đo nồng độ sớm.');
     return o;
   }
