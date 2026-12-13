@@ -4,7 +4,7 @@ import re, json, html, pathlib, shutil
 import build as B
 import export
 ROOT = B.ROOT; OUT = ROOT/'web'; OUT.mkdir(exist_ok=True)
-CACHE = 'sotay-khangsinh-v2'
+CACHE = 'sotay-khangsinh-v3'
 VAR = {k: f'var(--{k})' for k in ['navy2', 'A', 'B', 'C', 'D', 'E', 'F']}
 css = (ROOT/'web.css').read_text()
 css += '''
@@ -61,7 +61,18 @@ css += '''
 .vtabs{display:flex;gap:6px;margin:0 0 12px;border-bottom:2px solid var(--ln)}
 .vtabs button{flex:1;min-height:46px;border:0;background:none;color:var(--mut);font-weight:700;font-size:15px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
 .vtabs button[aria-selected=true]{color:var(--F);border-bottom-color:var(--F)}
-#vtool [hidden]{display:none!important}
+#vtool [hidden],#ltool [hidden]{display:none!important}
+.out .ld{border:1px solid var(--ln);border-radius:10px;margin:10px 0;overflow:hidden}
+.out .ld .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--hi);color:var(--ink)}
+.out .ld.loc .lh{background:#e3f1ef}
+.out .tag{font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--F);color:#fff;white-space:nowrap}
+.out .tag.n{background:transparent;color:var(--mut);border:1px solid var(--ln)}
+.out .le{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:7px 12px;border-top:1px solid var(--ln);color:var(--ink);font-size:15px}
+.out .le .lg{font-weight:800;font-variant-numeric:tabular-nums}
+.out .le.nap{background:#fff6e0}.out .le.them{background:#eef4fb}.out .le.mau{background:#fdecea}
+.out .le small{color:var(--mut)}
+.tool .dn{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+.tool input[type=time]{height:44px;font-size:16px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
 .out .disc{font-size:13px;color:var(--mut);margin-top:10px}
 .out sup a{color:var(--A);font-weight:700}
 @media print{.top,.side,.tool,.pn2,.fz,.crumb{display:none!important}.out .card{break-inside:avoid}}
@@ -166,12 +177,50 @@ for sec in 'BCD':
 tm = ''.join(f'<label class="ck"><input type="checkbox" value="{k}">{html.escape(v)}</label>' for k, v in B.TIM_MACH)
 TOOL = TOOL.replace('__OPTS__', opts).replace('__TM__', tm)
 
+LTOOL = '''<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>Lập lịch theo quy tắc ở trang này, cho người lớn lọc máu chu kỳ. Kiểm lại với dược lâm sàng. Dữ liệu chỉ xử lý trên máy anh.</div>
+<form class="tool" id="ltool" autocomplete="off" onsubmit="return false">
+<fieldset><legend>Bệnh nhân</legend><div class="g">
+<div class="f"><span style="font-size:14px;font-weight:600">Giới</span><div class="seg"><label><input type="radio" name="lgioi" value="nam" checked>Nam</label><label><input type="radio" name="lgioi" value="nu">Nữ</label></div></div>
+<label class="f">Cân nặng khô (kg)<input type="number" id="l-can" min="25" max="250" step="0.1" inputmode="decimal" placeholder="60"></label>
+<label class="f">Chiều cao (cm)<input type="number" id="l-cao" min="120" max="220" inputmode="numeric" placeholder="160"></label>
+</div></fieldset>
+<fieldset><legend>Lịch lọc máu</legend>
+<div class="seg"><label><input type="radio" name="llich" value="246" checked>Thứ 2–4–6</label><label><input type="radio" name="llich" value="357">Thứ 3–5–7</label><label><input type="radio" name="llich" value="khac">Khác</label></div>
+<div class="g dn" id="l-ngay" style="margin-top:10px">__NGAY__</div>
+<div class="g" style="margin-top:10px">
+<label class="f">Giờ bắt đầu lọc<input type="time" id="l-gioloc" value="07:00"></label>
+<label class="f">Thời gian mỗi buổi<select id="l-dai"><option value="4" selected>4 giờ</option><option value="3">3 giờ</option><option value="3.5">3,5 giờ</option><option value="5">5 giờ</option></select></label>
+</div></fieldset>
+<fieldset><legend>Hôm nay</legend><div class="g">
+<label class="f">Hôm nay là<select id="l-homnay">__THU__</select></label>
+<label class="f">Giờ cho liều đầu<input type="time" id="l-gionay"></label>
+</div><p class="hint">Liều đầu (liều nạp) tính từ giờ này. Mặc định là ngày giờ trên máy.</p></fieldset>
+<fieldset><legend>Vấn đề nhiễm khuẩn</legend>
+<label class="f">Chọn hội chứng, hoặc tự chọn thuốc<select id="l-hc"><option value="_tu">Tự chọn kháng sinh (đã quyết định thuốc)</option>__OPTS__</select></label>
+<div id="lw-hc" hidden><div class="g" id="l-co" style="margin-top:10px">__CO__</div>
+<label class="f" style="margin-top:10px">Dị ứng<select id="l-du"><option value="khong">Không ghi nhận</option><option value="pen">Dị ứng penicillin</option><option value="bl">Phản ứng nặng với beta-lactam</option></select></label></div>
+<div id="lw-thuoc"><div class="g dn" id="l-thuoc" style="margin-top:10px">__THUOC__</div>
+<label class="ck" style="margin-top:10px"><input type="checkbox" id="l-nang" checked>Nhiễm khuẩn nặng (vancomycin nạp 25 mg/kg)</label></div>
+</fieldset>
+<div class="acts"><button class="go" id="l-go" type="button">Lập lịch 7 ngày</button><button class="sec" id="l-cp" type="button">Sao chép lịch</button><button class="sec" id="l-in" type="button">In</button></div>
+</form>
+<div class="out" id="l-out" aria-live="polite"></div>'''
+import hdlich
+_thu = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật']
+LTOOL = LTOOL.replace('__NGAY__', ''.join(f'<label class="ck"><input type="checkbox" value="{k+1}">{t}</label>' for k, t in enumerate(_thu)))
+LTOOL = LTOOL.replace('__THU__', ''.join(f'<option value="{k+1}">{t}</option>' for k, t in enumerate(_thu)))
+LTOOL = LTOOL.replace('__CO__', ''.join(f'<label class="ck"><input type="checkbox" value="{k}">{html.escape(v)}</label>' for k, v in B.CO.items()))
+LTOOL = LTOOL.replace('__THUOC__', ''.join(f'<label class="ck"><input type="checkbox" value="{k}">{html.escape(B.DRUGS[k]["ten"])}</label>' for k in B.DRUGS if k in hdlich.HDLICH and not B.DRUGS[k].get('an')))
+LTOOL = LTOOL.replace('__OPTS__', opts)
+
 for p in B.P:
     body = B.sub(p['html'])
     if p.get('syn'):
         body = f'<button class="gotool" data-hc="{p["id"]}" type="button">Tính lộ trình cho bệnh nhân →</button>' + B.sub(B.syn_html(B.SYNMAP[p['id']], web=True))
     if p['id'] == 'cong-cu':
         body = TOOL + '<h2 style="margin-top:28px">Cách công cụ tính</h2>' + body
+    if p['id'] == 'd-lich':
+        body = LTOOL + '<h2 style="margin-top:28px">Quy tắc xếp giờ</h2>' + body
     if p['id'] == 'vanco-1':
         body = VTOOL + '<h2 style="margin-top:28px">Nguyên tắc và bảng tính sẵn</h2>' + body
     body = re.sub(r'(<table class="t[^"]*".*?</table>)', r'<div class="scroll">\1</div>', body, flags=re.S)
@@ -197,7 +246,7 @@ for s in 'MABCDE':
 quick = [('cong-cu', 'Tính lộ trình', 'Cân nặng, creatinin, hội chứng → thuốc, liều', 'E'), ('nkh', 'Nhiễm khuẩn huyết', 'Giờ đầu, phổ rộng', 'B'),
  ('cap', 'Viêm phổi cộng đồng', 'Beta-lactam + macrolide', 'B'), ('hap', 'Viêm phổi bệnh viện', 'Pseudomonas, MRSA', 'B'),
  ('cuti', 'Tiết niệu có biến chứng', '7 ngày, ESBL', 'B'), ('cied-tui', 'Nhiễm khuẩn ổ máy', 'Rút toàn bộ hệ thống', 'C'),
- ('vanco-1', 'Vancomycin', 'Liều theo AUC, pha, nồng độ', 'E'), ('ie-tu-nhien', 'Viêm nội tâm mạc', 'Kinh nghiệm, ESC 2023', 'C'), ('du-phong', 'Dự phòng cấy máy, TAVI', 'Cefazolin liều đơn', 'C'),
+ ('d-lich', 'Lịch kháng sinh lọc máu', '7 ngày theo lịch chạy thận, cách pha', 'D'), ('vanco-1', 'Vancomycin', 'Liều theo AUC, pha, nồng độ', 'E'), ('ie-tu-nhien', 'Viêm nội tâm mạc', 'Kinh nghiệm, ESC 2023', 'C'), ('du-phong', 'Dự phòng cấy máy, TAVI', 'Cefazolin liều đơn', 'C'),
  ('bang-ckd-1', 'Liều theo CrCl', 'Bệnh thận mạn chưa lọc máu', 'D'), ('bang-hd-1', 'Liều khi lọc máu', 'Cho sau lọc', 'D'),
  ('tuong-tac', 'Tương tác tim mạch', 'QT, DOAC, ticagrelor, statin', 'E'), ('a-khang-thuoc', 'Vi khuẩn đa kháng', 'ESBL, CRE, CRAB, MRSA', 'A')]
 qg = ''.join(f'<a class="q" href="#{i}" style="border-top-color:{VAR[B.SECS[s][1]]}"><b>{t}</b><span>{d}</span></a>' for i, t, d, s in quick)
@@ -226,7 +275,8 @@ RN = B.RN
 eng = (ROOT/'engine.js').read_text()
 ui = (ROOT/'ui.js').read_text()
 vui = (ROOT/'vui.js').read_text()
-tooljs = 'window.KSDATA=' + json.dumps(DATA, ensure_ascii=False) + ';window.KSRN=' + json.dumps(RN) + ';\n' + eng + '\n' + ui + '\n' + vui
+lui = (ROOT/'lui.js').read_text()
+tooljs = 'window.KSDATA=' + json.dumps(DATA, ensure_ascii=False) + ';window.KSRN=' + json.dumps(RN) + ';\n' + eng + '\n' + ui + '\n' + vui + '\n' + lui
 
 page = f'''<!DOCTYPE html>
 <html lang="vi"><head>

@@ -63,6 +63,7 @@
       h += '</div>';
     }
     h += '</div>';
+    if (r.hd) h += '<div class="card"><h3>Bệnh nhân lọc máu chu kỳ</h3><p style="margin:0 0 8px">Xếp giờ cho từng liều theo lịch chạy thận trong 7 ngày, kèm cách pha.</p><button class="gotool" id="t-lich" type="button">Lập lịch 7 ngày theo lịch lọc →</button></div>';
     if (r.ra.some(x => /vancomycin/i.test(x.chon.ten))) h += '<div class="card"><h3>Có vancomycin trong phác đồ</h3><p style="margin:0 0 8px">Tính liều nạp, liều duy trì theo AUC, cách pha và lịch đo nồng độ cho bệnh nhân này.</p><button class="gotool" id="t-vanco" type="button">Tính chi tiết vancomycin →</button></div>';
     if (r.hdGhi.length) h += '<div class="card"><h3>Lọc máu chu kỳ: thời điểm cho thuốc</h3><ul>' + r.hdGhi.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
     if (r.tuongTac.length) h += '<div class="card"><h3>Tương tác với thuốc tim mạch</h3>' + r.tuongTac.map(x => `<div class="wa"><b>${esc(x.thuoc)} × ${esc(x.timMach)}</b><br>${esc(x.msg)}</div>`).join('') + '</div>';
@@ -92,6 +93,12 @@
   });
   $('#t-rs').addEventListener('click', () => { form.reset(); $('#t-out').innerHTML = ''; lastText = ''; veCo(); veThan(); });
   document.addEventListener('click', e => {
+    if (e.target.closest('#t-lich')) {
+      const i = doc();
+      location.hash = '#d-lich';
+      setTimeout(() => window.dispatchEvent(new CustomEvent('lich-prefill', { detail: { gioi: i.gioi, can: i.can, cao: i.cao, hoiChung: i.hoiChung, diUng: i.diUng, co: i.co } })), 50);
+      return;
+    }
     if (e.target.closest('#t-vanco')) {
       const i = doc();
       location.hash = '#vanco-1';

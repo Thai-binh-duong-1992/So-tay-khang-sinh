@@ -96,3 +96,24 @@ assert.equal(V.vLocMau({ truoc: 12, lieu: 750 }).moi, 1000); assert.equal(V.vLoc
 // pha: 1250 mg ngoại vi → túi 250 mL, ≥ 125 phút → 135 phút
 let ph = V.vPha(1250, 'nv'); assert.equal(ph.the, 250); assert(ph.phut >= 125, ph.phut);
 console.log('Vancomycin: kiểm thử đạt.');
+// ---------- lịch 7 ngày lọc máu ----------
+{ const o = KS.lichHD({ gioi: 'nam', can: 60, cao: 165, ngayLoc: [1, 3, 5], homNay: 7, gioNay: 21.5, gioLoc: 7, dai: 4, thuoc: ['meropenem', 'vancomycin', 'cefazolin', 'pip-tazo'] });
+  assert.equal(o.ngay.length, 7); assert.equal(o.ngay[0].thu, 'Chủ nhật'); assert(o.ngay[1].loc && !o.ngay[2].loc);
+  const ev = o.ngay.flatMap(n => n.ev.map(e => ({ ...e, d: n.d })));
+  // không liều nào trong giờ lọc (trừ đo nồng độ)
+  for (const n of o.ngay) if (n.loc) for (const e of n.ev) if (e.loai !== 'mau') assert(!(e.gio > n.loc.tu && e.gio < n.loc.den), 'liều trong giờ lọc ' + e.ten + e.gio);
+  // meropenem 1 lần/ngày, ngày lọc lúc 11:00
+  assert.equal(ev.filter(e => e.id === 'meropenem' && e.d === 1)[0].gio, '11:00');
+  assert.equal(ev.filter(e => e.id === 'meropenem').length, 7);
+  // cefazolin 3 g sau buổi thứ 6 (trước khoảng nghỉ 72 giờ)
+  assert.equal(ev.find(e => e.id === 'cefazolin' && e.d === 5).lieu, '3 g');
+  assert.equal(ev.find(e => e.id === 'cefazolin' && e.d === 3).lieu, '2 g');
+  // vancomycin nạp 25 mg/kg = 1500 mg, đo nồng độ trước buổi lọc thứ 2
+  assert.equal(ev.find(e => e.id === 'vancomycin' && e.loai === 'nap').lieu, '1.500 mg');
+  assert.equal(ev.filter(e => e.id === 'vancomycin' && e.loai === 'mau').length, 1);
+  // pip-tazo: 0,75 g sau mỗi buổi lọc
+  assert.equal(ev.filter(e => e.id === 'pip-tazo' && e.loai === 'them').length, 3);
+  // theo hội chứng
+  const o2 = KS.lichHD({ gioi: 'nu', can: 50, cao: 155, ngayLoc: [2, 4, 6], homNay: 1, gioNay: 9, gioLoc: 13, dai: 4, hoiChung: 'cied-day', co: {} });
+  assert(o2.thuoc.length >= 1 && o2.thuoc.every(x => x.tuDong || x.cach)); }
+console.log('Lịch lọc máu: kiểm thử đạt.');

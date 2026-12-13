@@ -94,6 +94,11 @@ VANCO_BANG = '<table class="t dose"><tr><th>Cân nặng</th><th>Liều nạp</th
 _pha = _node("const V=KS.VANCO;console.log(JSON.stringify([500,750,1000,1250,1500,1750,2000,2500].map(d=>[d,V.vPha(d,'nv'),V.vPha(d,'tt')])))")
 VANCO_PHA = '<table class="t dose"><tr><th>Liều</th><th>Ngoại vi: thể tích</th><th>Thời gian</th><th>mL/giờ</th><th>Trung tâm: thể tích</th><th>mL/giờ</th></tr>' + ''.join(
     f'<tr><td>{d:,} mg</td><td>{a["the"]} mL</td><td>{a["phut"]} phút</td><td>{round(a["mlGio"])}</td><td>{b["the"]} mL</td><td>{round(b["mlGio"])}</td></tr>'.replace(',', '.') for d, a, b in _pha) + '</table>'
+_lich = _node("console.log(JSON.stringify(KS.lichHD({gioi:'nam',can:60,cao:165,ngayLoc:[1,3,5],homNay:7,gioNay:21.5,gioLoc:7,dai:4,thuoc:['meropenem','vancomycin']}).ngay.slice(0,4)))")
+LICH_VD = '<table class="t dose"><tr><th style="width:24%">Ngày</th><th style="width:12%">Giờ</th><th>Thuốc, liều</th></tr>' + ''.join(
+    ''.join(f'<tr><td>{n["thu"] + (" · lọc " + n["loc"]["tu"] + "–" + n["loc"]["den"] if n["loc"] else "") if j == 0 else ""}</td><td>{e["gio"]}</td><td>{e["ten"]} {e["lieu"]}{" · " + e["ghi"] if e["ghi"] else ""}</td></tr>' for j, e in enumerate(n['ev'])) for n in _lich) + '</table>'
+for _p in c0.P:
+    _p['html'] = _p['html'].replace('__LICH_VD__', LICH_VD)
 for _p in c0.P:
     _p['html'] = _p['html'].replace('__VANCO_BANG__', VANCO_BANG).replace('__VANCO_PHA__', VANCO_PHA)
 
@@ -104,7 +109,7 @@ SEQ_B = [s['id'] for s in SYN if s['sec'] == 'B']
 ORDER = (['cach-dung','a-nguyen-tac','a-pkpd','a-di-ung','a-khang-thuoc','a-tdm','a-thoi-gian','a-uong'] + SEQ_B +
          ['c-tong-quan','du-phong','ie-du-phong','ie-tu-nhien','ie-nhan-tao','c-ie-dich','cied-tui','cied-day','cho-choc','graft'] +
          ['d-uoc-tinh','d-nguyen-tac'] + [f'bang-ckd-{i+1}' for i in range(len(ckd_parts))] +
-         ['d-hd'] + [f'bang-hd-{i+1}' for i in range(len(hd_parts))] + ['cath-hd','d-than-doc','d-pd-crrt'] +
+         ['d-hd'] + [f'bang-hd-{i+1}' for i in range(len(hd_parts))] + ['d-lich','cath-hd','d-than-doc','d-pd-crrt'] +
          ['cong-cu','vanco-1','vanco-2','vanco-3','tuong-tac','tuong-tac-2'])
 P = []
 for id in ORDER:

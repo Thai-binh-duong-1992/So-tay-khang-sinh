@@ -305,5 +305,92 @@
   }
   const VANCO = { vPop, vSS, vKhoiDau, vPha, vHaiMau, vMotMau, vLienTuc, vLocMau, NHIEM };
 
-  return { than, lieu, loTrinh, D, VANCO };
+
+  // ---------- 6. Lịch 7 ngày cho bệnh nhân lọc máu chu kỳ ----------
+  const THU = ['', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+  const hhmm = t => { const h = ((t % 24) + 24) % 24, m = Math.round((h % 1) * 60); return String(Math.floor(h) + (m === 60 ? 1 : 0)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const MOC = { 4: 2, 6: 6, 8: 6, 12: 8, 24: 8 };
+  function lichHD(i) {
+    const soNgay = 7, now = +i.gioNay, bd = +i.gioLoc, dai = +i.dai || 4;
+    const ngayLoc = (i.ngayLoc || []).map(Number), homNay = +i.homNay;
+    const can = +i.can, t = than({ ...i, trangThai: 'hd' });
+    const loc = [];
+    for (let d = 0; d < soNgay + 4; d++) { const w = ((homNay - 1 + d) % 7) + 1; if (ngayLoc.includes(w)) loc.push({ d, s: 24 * d + bd, e: 24 * d + bd + dai }); }
+    const trongLoc = x => loc.find(L => x >= L.s - 2 && x < L.e);
+    const ketThuc = 24 * soNgay;
+    // chọn thuốc
+    let ds = [], nguon = '', kq = null;
+    if (i.thuoc && i.thuoc.length) { ds = i.thuoc.slice(); nguon = 'Thuốc do bác sĩ chọn'; }
+    else { kq = loTrinh({ ...i, trangThai: 'hd' }); ds = kq.ra.map(x => x.chon.id); nguon = kq.syn.ten + ' · ' + kq.nguon; }
+    const ev = [], thuoc = [], ghiChu = [];
+    const add = (tt, id, lieu, loai, ghi) => { if (tt >= now - 0.01 && tt < ketThuc) ev.push({ t: tt, id, ten: D.DRUGS[id].ten, lieu, loai, ghi: ghi || '' }); };
+    for (const id of ds) {
+      const d = D.DRUGS[id], P = (D.HDLICH || {})[id], pha = (D.PHA || {})[id] || null;
+      if (!P) { thuoc.push({ id, ten: d.ten, cach: d.hd || '', pha, tuDong: false }); ghiChu.push(d.ten + ': chưa lập lịch tự động, dùng theo ghi chú: ' + (d.hd || '')); continue; }
+      let cach = d.hd;
+      if (P.kieu === 'sauLoc') {
+        let nap, lo, hi, l72 = null;
+        if (P.vanco) {
+          const k = VANCO.vKhoiDau({ can, cao: i.cao, trangThai: 'hd', nhiem: i.nang === false ? 'vua' : 'nang' });
+          nap = f0(k.nap) + ' mg'; lo = k.duyTri.lo; hi = k.duyTri.hi;
+        } else if (P.mgkg) {
+          const w = id === 'daptomycin' ? can : t.wam, st = id.startsWith('genta') ? 10 : 50;
+          lo = r(P.mgkg[0] * w, st); hi = r(P.mgkg[1] * w, st);
+          nap = P.napkg ? f0(r(P.napkg * w, st)) + ' mg' : null;
+        }
+        const txt = P.lieu || (f0(lo) + (hi > lo ? '–' + f0(hi) : '') + ' mg');
+        if (nap || P.nap) add(now, id, nap || P.nap, 'nap', 'Liều nạp, cho ngay');
+        else add(now, id, txt, 'nap', 'Liều đầu, cho ngay');
+        loc.forEach((L, k) => {
+          if (L.s <= now) return;
+          const sau = loc[k + 1], gap = sau ? sau.s - L.e : 99;
+          const lieu72 = P.l72 && gap >= 60 ? P.l72 : null;
+          add(L.e, id, lieu72 || txt, 'duy', lieu72 ? 'Sau lọc, trước khoảng nghỉ 72 giờ' : 'Ngay sau buổi lọc');
+        });
+        if (P.mau) {
+          const sau = loc.filter(L => L.s > now);
+          const chon = id === 'vancomycin' ? sau.slice(1, 2) : sau.slice(1);
+          chon.forEach(L => add(L.s - 0.25, id, '', 'mau', P.mau));
+        }
+        cach = (nap || P.nap ? 'Nạp ' + (nap || P.nap) + ', sau đó ' : '') + txt + ' sau mỗi buổi lọc' + (P.l72 ? ' (' + P.l72 + ' sau buổi trước khoảng nghỉ 72 giờ)' : '');
+      } else if (P.kieu === 'q' || P.kieu === 'khong') {
+        const h = P.h, moc = MOC[h] != null ? MOC[h] : 8;
+        add(now, id, P.nap || P.lieu, P.nap ? 'nap' : 'duy', P.nap ? 'Liều nạp, cho ngay' : 'Liều đầu, cho ngay');
+        for (let x = moc; x < ketThuc; x += h) {
+          if (x < now + h / 2) continue;
+          const L = P.kieu === 'q' && !P.them ? trongLoc(x) : null;
+          if (L) add(L.e, id, P.lieu, 'duy', 'Dời ra sau lọc (giờ thường ' + hhmm(x) + ')');
+          else add(x, id, P.lieu, 'duy', '');
+        }
+        if (P.them) loc.forEach(L => { if (L.s > now) add(L.e, id, P.them, 'them', 'Liều bổ sung sau lọc'); });
+        cach = (P.nap ? 'Nạp ' + P.nap + ', sau đó ' : '') + P.lieu + ' mỗi ' + h + ' giờ' + (P.them ? '; thêm ' + P.them + ' sau mỗi buổi lọc' : P.kieu === 'q' ? '; liều rơi vào giờ lọc (hoặc trong 2 giờ trước lọc) dời ra sau lọc' : ' (không chỉnh theo lọc máu)');
+      } else if (P.kieu === 'ngay') {
+        const T = (bd + dai) % 24;
+        add(now, id, P.nap || P.lieu, P.nap ? 'nap' : 'duy', P.nap ? 'Liều nạp, cho ngay' : 'Liều đầu, cho ngay');
+        for (let dd = 0; dd < soNgay; dd++) {
+          const x = 24 * dd + T; if (x < now + 12) continue;
+          const L = loc.find(L => L.d === dd);
+          add(x, id, P.lieu, 'duy', L ? 'Ngay sau buổi lọc' : '');
+        }
+        if (P.them) loc.forEach(L => { if (L.s > now) add(L.e + 0.01, id, P.them, 'them', 'Liều bổ sung sau lọc'); });
+        cach = (P.nap ? 'Nạp ' + P.nap + ', sau đó ' : '') + P.lieu + ' mỗi 24 giờ, ngày lọc cho ngay sau lọc' + (P.them ? '; thêm ' + P.them + ' sau lọc' : '');
+      } else if (P.kieu === 'q48') {
+        add(now, id, P.nap || P.lieu, P.nap ? 'nap' : 'duy', P.nap ? 'Liều nạp, cho ngay' : 'Liều đầu, cho ngay');
+        for (let x = now + 48; x < ketThuc; x += 48) { const L = trongLoc(x); add(L ? L.e : x, id, P.lieu, 'duy', L ? 'Dời ra sau lọc' : ''); }
+        cach = (P.nap ? 'Nạp ' + P.nap + ', sau đó ' : '') + P.lieu + ' mỗi 48 giờ; rơi vào giờ lọc thì cho sau lọc';
+      }
+      thuoc.push({ id, ten: d.ten, cach, pha, tuDong: true, dc: !!d.dc });
+    }
+    ev.sort((a, b) => a.t - b.t);
+    const ngay = [];
+    for (let dd = 0; dd < soNgay; dd++) {
+      const w = ((homNay - 1 + dd) % 7) + 1, L = loc.find(x => x.d === dd);
+      ngay.push({ d: dd, thu: THU[w], loc: L ? { tu: hhmm(L.s), den: hhmm(L.e) } : null,
+        ev: ev.filter(e => e.t >= 24 * dd && e.t < 24 * dd + 24).map(e => ({ ...e, gio: hhmm(e.t) })) });
+    }
+    if (!ngayLoc.length) ghiChu.push('Chưa chọn ngày lọc.');
+    ghiChu.push('Liều duy trì theo Sanford/tờ hướng dẫn cho lọc máu 3 lần/tuần; nếu buổi lọc dời giờ, cho thuốc ngay khi kết thúc buổi lọc thực tế.');
+    return { ngay, thuoc, ghiChu, nguon, kq };
+  }
+  return { than, lieu, loTrinh, D, VANCO, lichHD };
 });

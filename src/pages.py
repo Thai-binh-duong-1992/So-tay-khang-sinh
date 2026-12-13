@@ -335,3 +335,15 @@ Liều mới = AUC đích × CL × τ/24[[SAWCHUK76]].</p>
 <tr><td>&gt; 25</td><td>Không cho liều, đo lại buổi sau</td></tr></table>
 <div class="box warn"><span class="lab">Độc thận</span>Creatinin tăng ≥ 0,5 mg/dL (44 µmol/L) hoặc ≥ 50% ở 2 lần đo liên tiếp: nghĩ độc thận do vancomycin; đo nồng độ, giảm liều hoặc đổi linezolid/daptomycin tùy ổ nhiễm. Công thức máu mỗi tuần nếu dùng &gt; 7 ngày (giảm bạch cầu).</div>
 ''')
+
+page('D', 'd-lich', 'Lọc máu chu kỳ: lập lịch kháng sinh 7 ngày', '''
+<div class="box key"><span class="lab">Quy tắc xếp giờ (công cụ web dùng đúng quy tắc này)</span>
+<div class="num"><span class="n">1</span><div><b>Liều đầu hoặc liều nạp</b>: cho ngay khi có chỉ định, bất kể ngày lọc.</div></div>
+<div class="num"><span class="n">2</span><div><b>Thuốc 1 lần/ngày</b> (meropenem, cefepime, ertapenem…): giờ cố định = giờ kết thúc lọc; ngày lọc cho ngay sau lọc, ngày không lọc cùng giờ đó.</div></div>
+<div class="num"><span class="n">3</span><div><b>Thuốc chỉ cho sau lọc</b> (vancomycin, cefazolin, ceftazidime, aminoglycoside, daptomycin): mỗi buổi lọc một liều. Cefazolin 3 g ở buổi trước khoảng nghỉ 72 giờ.</div></div>
+<div class="num"><span class="n">4</span><div><b>Thuốc nhiều lần/ngày</b>: giờ cố định (mỗi 8 giờ: 6–14–22 giờ; mỗi 12 giờ: 8–20 giờ). Liều rơi vào giờ lọc hoặc 2 giờ trước lọc dời ra ngay sau lọc. Pip-tazo, aztreonam: giữ giờ, thêm liều bổ sung sau lọc.</div></div>
+<div class="num"><span class="n">5</span><div><b>Đo nồng độ</b> trước buổi lọc: vancomycin trước buổi lọc thứ hai sau liều nạp; aminoglycoside trước mỗi buổi.</div></div></div>
+<p class="small">Ví dụ (sinh bằng code của công cụ): lọc thứ 2–4–6, 7–11 giờ; 60 kg; bắt đầu chủ nhật 21 giờ 30; meropenem + vancomycin, nhiễm khuẩn nặng[[HEINTZ09,RYBAK20,LABEL]].</p>
+__LICH_VD__
+<div class="box warn"><span class="lab">Lưu ý</span>Buổi lọc dời giờ: cho thuốc ngay khi kết thúc buổi lọc thực tế. Màng high-flux, lọc kéo dài, còn nước tiểu tồn dư: đo nồng độ, hội chẩn dược lâm sàng.</div>
+''')
