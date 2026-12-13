@@ -97,7 +97,7 @@ assert.equal(V.vLocMau({ truoc: 12, lieu: 750 }).moi, 1000); assert.equal(V.vLoc
 let ph = V.vPha(1250, 'nv'); assert.equal(ph.the, 250); assert(ph.phut >= 125, ph.phut);
 console.log('Vancomycin: kiểm thử đạt.');
 // ---------- lịch 7 ngày lọc máu ----------
-{ const o = KS.lichHD({ gioi: 'nam', can: 60, cao: 165, ngayLoc: [1, 3, 5], homNay: 7, gioNay: 21.5, gioLoc: 7, dai: 4, thuoc: ['meropenem', 'vancomycin', 'cefazolin', 'pip-tazo'] });
+{ const o = KS.lichHD({ gioi: 'nam', can: 60, cao: 165, ngayLoc: [1, 3, 5], homNay: 7, gioNay: 21.5, gioLoc: 7, dai: 4, thuoc: ['meropenem', 'vancomycin', 'cefazolin', 'pip-tazo'], nang: true });
   assert.equal(o.ngay.length, 7); assert.equal(o.ngay[0].thu, 'Chủ nhật'); assert(o.ngay[1].loc && !o.ngay[2].loc);
   const ev = o.ngay.flatMap(n => n.ev.map(e => ({ ...e, d: n.d })));
   // không liều nào trong giờ lọc (trừ đo nồng độ)
@@ -117,3 +117,15 @@ console.log('Vancomycin: kiểm thử đạt.');
   const o2 = KS.lichHD({ gioi: 'nu', can: 50, cao: 155, ngayLoc: [2, 4, 6], homNay: 1, gioNay: 9, gioLoc: 13, dai: 4, hoiChung: 'cied-day', co: {} });
   assert(o2.thuoc.length >= 1 && o2.thuoc.every(x => x.tuDong || x.cach)); }
 console.log('Lịch lọc máu: kiểm thử đạt.');
+// ---------- chốt liều ----------
+{ const a = KS.chot('1–2 g mỗi 24 giờ', true), b = KS.chot('1–2 g mỗi 24 giờ', false);
+  assert.equal(a.lieu, '2 g mỗi 24 giờ'); assert.equal(b.lieu, '1 g mỗi 24 giờ');
+  assert.equal(KS.chot('2 g mỗi 4–6 giờ', true).lieu, '2 g mỗi 4 giờ'); assert.equal(KS.chot('500 mg mỗi 8 giờ', true), null);
+  const r = KS.loTrinh({ tuoi: 70, gioi: 'nam', can: 60, cao: 165, cr: 100, donVi: 'umol', trangThai: 'thuong', hoiChung: 'cap', co: { nang: true } });
+  assert.equal(r.ra[0].chon.chot.lieu, '2 g mỗi 24 giờ');
+  const o = KS.lichHD({ gioi: 'nam', can: 60, cao: 165, ngayLoc: [1, 3, 5], homNay: 7, gioNay: 22, gioLoc: 7, dai: 4, hoiChung: 'cap', co: {} });
+  for (const n of o.ngay) for (const e of n.ev) assert(!/\d–\d/.test(e.lieu), 'còn khoảng liều: ' + e.ten + ' ' + e.lieu);
+  const o2 = KS.lichHD({ gioi: 'nam', can: 60, cao: 165, ngayLoc: [1, 3, 5], homNay: 7, gioNay: 22, gioLoc: 7, dai: 4, thuoc: ['vancomycin', 'cefepime', 'amikacin', 'daptomycin', 'cefotaxime', 'ceftriaxone'], nang: true });
+  for (const n of o2.ngay) for (const e of n.ev) assert(!/\d–\d/.test(e.lieu), 'còn khoảng liều: ' + e.ten + ' ' + e.lieu);
+  assert.equal(o2.ngay[0].ev.find(e => e.id === 'ceftriaxone').lieu, '2 g'); }
+console.log('Chốt liều: kiểm thử đạt.');

@@ -33,7 +33,7 @@
     const co = {}; root.querySelectorAll('#l-co input').forEach(x => co[x.value] = x.checked);
     const inp = { gioi: root.querySelector('input[name=lgioi]:checked').value, can, cao, tuoi: 60, ngayLoc, homNay: +val('#l-homnay'),
       gioNay: gio(val('#l-gionay')), gioLoc: gio(val('#l-gioloc')), dai: +val('#l-dai'), thuoc, hoiChung: tu ? null : val('#l-hc'),
-      co, diUng: tu ? 'khong' : val('#l-du'), nang: tu ? $('#l-nang').checked : !!co.nang };
+      co, diUng: tu ? 'khong' : val('#l-du'), nang: tu ? $('#l-nang').checked : undefined };
     let o;
     try { o = KS.lichHD(inp); } catch (e) { out.innerHTML = '<div class="wa">' + esc(e.message) + '</div>'; return; }
     const d0 = new Date(); d0.setHours(0, 0, 0, 0);

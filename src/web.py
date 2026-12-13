@@ -4,7 +4,7 @@ import re, json, html, pathlib, shutil
 import build as B
 import export
 ROOT = B.ROOT; OUT = ROOT/'web'; OUT.mkdir(exist_ok=True)
-CACHE = 'sotay-khangsinh-v5'
+CACHE = 'sotay-khangsinh-v6'
 VAR = {k: f'var(--{k})' for k in ['navy2', 'A', 'B', 'C', 'D', 'E', 'F']}
 css = (ROOT/'web.css').read_text()
 css += '''

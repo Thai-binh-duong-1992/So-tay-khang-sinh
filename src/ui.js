@@ -51,7 +51,7 @@
     for (const x of r.ra) {
       const c = x.chon;
       h += `<div class="rx${x.them ? ' them' : ''}"><div class="v">${x.them ? 'Thêm · ' : ''}${esc(x.vai)}</div><div class="n">${esc(c.ten)} <span class="m">(${esc(c.duong)})</span></div>`;
-      h += `<div class="d">${esc(c.lieu)}</div><div class="m">${esc(c.muc)}</div>`;
+      h += c.chot ? `<div class="d">${esc(c.chot.lieu)}</div><div class="m">${esc(c.muc)} · ${esc(c.chot.ghi)}</div>` : `<div class="d">${esc(c.lieu)}</div><div class="m">${esc(c.muc)}</div>`;
       if (c.tinh) h += `<div class="c">→ ${esc(c.tinh)}</div>`;
       if (x.ghi) h += `<div class="m">${esc(x.ghi)}</div>`;
       if (x.khac.length || x.loai.length) {

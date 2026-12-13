@@ -43,6 +43,17 @@
     for (const b of d.bac) if (crcl >= b[0]) return b;
     return d.bac[d.bac.length - 1];
   }
+  // Hội chứng luôn coi là nặng khi chốt liều
+  const LUON_NANG = ['nkh', 'ie-tu-nhien', 'ie-nhan-tao', 'cied-day', 'da-hoai-tu', 'bung-nang', 'crbsi', 'graft', 'hap'];
+  // Chốt một liều cụ thể từ khoảng liều: nặng → liều cao / khoảng cách ngắn; không nặng → liều thấp / khoảng cách dài.
+  function chot(txt, nang) {
+    if (!txt) return null;
+    let s = String(txt), doi = false, lyDo = [];
+    s = s.replace(/(\d+(?:,\d+)?)–(\d+(?:,\d+)?)\s*(mg\/kg|mg|g|triệu đơn vị)(?!\p{L})/u, (m, a, b, u) => { doi = true; lyDo.push((nang ? b : a) + ' ' + u + ' (khoảng ' + a + '–' + b + ' ' + u + ')'); return (nang ? b : a) + ' ' + u; });
+    s = s.replace(/mỗi (\d+)–(\d+) giờ/, (m, a, b) => { doi = true; lyDo.push('mỗi ' + (nang ? a : b) + ' giờ'); return 'mỗi ' + (nang ? a : b) + ' giờ'; });
+    if (!doi) return null;
+    return { lieu: s, ghi: (nang ? 'Chọn mức cao vì nhiễm khuẩn nặng' : 'Chọn mức thấp vì không nặng') + '; khoảng liều gốc: ' + txt.split(';')[0] };
+  }
   function lieu(id, t, hd) {
     const d = D.DRUGS[id];
     const o = { id, ten: d.ten, duong: d.duong };
@@ -131,6 +142,7 @@
     const hd = inp.trangThai === 'hd';
     const t = than(inp); t.can = +inp.can;
     const ctx = { t, hd, diUng: inp.diUng || 'khong', co: inp.co || {}, qtc: +inp.qtc || 0 };
+    ctx.nang = !!ctx.co.nang || LUON_NANG.includes(s.id);
     let items = s.base, nguon = 'Phác đồ chuẩn';
     for (const [dk, alt] of s.bien) if (khop(dk, ctx, [])) { items = alt; nguon = 'Theo yếu tố nguy cơ: ' + Object.keys(dk).map(k => D.CO[k] ? D.CO[k].split(' (')[0] : k).join(' + '); break; }
     if (s.du && s.du[ctx.diUng]) { items = s.du[ctx.diUng]; nguon = 'Phác đồ thay thế do dị ứng'; }
@@ -141,7 +153,9 @@
       if (!ok.length) { canhBao.push(`Không còn thuốc phù hợp cho vai trò “${vai}” (đã loại: ${loai.map(x => x.ten + ' – ' + x.ly).join('; ')}). Hội chẩn dược lâm sàng hoặc truyền nhiễm.`); return; }
       if (daChon.includes(ok[0])) return;
       daChon.push(ok[0]);
-      ra.push({ vai, them: !!them, ghi: ghi || '', chon: lieu(ok[0], t, hd), khac: ok.slice(1).filter(x => !daChon.includes(x)).map(x => lieu(x, t, hd)), loai });
+      const c = lieu(ok[0], t, hd); c.chot = chot(c.lieu, ctx.nang);
+      if (c.tinh) { const k = chot(c.tinh, ctx.nang); if (k) c.tinh = k.lieu; }
+      ra.push({ vai, them: !!them, ghi: ghi || '', chon: c, khac: ok.slice(1).filter(x => !daChon.includes(x)).map(x => lieu(x, t, hd)), loai });
     };
     for (const [vai, ds] of items) xuLy(vai, ds);
     const nhom = {};
@@ -315,6 +329,9 @@
     const soNgay = 7, now = +i.gioNay, bd = +i.gioLoc, dai = +i.dai || 4;
     const ngayLoc = (i.ngayLoc || []).map(Number), homNay = +i.homNay;
     const can = +i.can, t = than({ ...i, trangThai: 'hd' });
+    const nang = i.nang != null ? !!i.nang : (!!(i.co && i.co.nang) || LUON_NANG.includes(i.hoiChung));
+    const C = x => { const k = chot(x, nang); return k ? k.lieu : x; };
+    const lyDo = nang ? 'chọn mức cao vì nhiễm khuẩn nặng' : 'chọn mức thấp vì không nặng';
     const loc = [];
     for (let d = 0; d < soNgay + 4; d++) { const w = ((homNay - 1 + d) % 7) + 1; if (ngayLoc.includes(w)) loc.push({ d, s: 24 * d + bd, e: 24 * d + bd + dai }); }
     const trongLoc = x => loc.find(L => x >= L.s - 2 && x < L.e);
@@ -332,14 +349,14 @@
       if (P.kieu === 'sauLoc') {
         let nap, lo, hi, l72 = null;
         if (P.vanco) {
-          const k = VANCO.vKhoiDau({ can, cao: i.cao, trangThai: 'hd', nhiem: i.nang === false ? 'vua' : 'nang' });
+          const k = VANCO.vKhoiDau({ can, cao: i.cao, trangThai: 'hd', nhiem: nang ? 'nang' : 'vua' });
           nap = f0(k.nap) + ' mg'; lo = k.duyTri.lo; hi = k.duyTri.hi;
         } else if (P.mgkg) {
           const w = id === 'daptomycin' ? can : t.wam, st = id.startsWith('genta') ? 10 : 50;
           lo = r(P.mgkg[0] * w, st); hi = r(P.mgkg[1] * w, st);
           nap = P.napkg ? f0(r(P.napkg * w, st)) + ' mg' : null;
         }
-        const txt = P.lieu || (f0(lo) + (hi > lo ? '–' + f0(hi) : '') + ' mg');
+        const txt = P.lieu ? C(P.lieu) : f0(nang ? hi : lo) + ' mg', khoang = !P.lieu && hi > lo ? ' (khoảng ' + f0(lo) + '–' + f0(hi) + ' mg; chọn mức ' + (nang ? 'cao vì nặng' : 'thấp vì không nặng') + ')' : '';
         if (nap || P.nap) add(now, id, nap || P.nap, 'nap', 'Liều nạp, cho ngay');
         else add(now, id, txt, 'nap', 'Liều đầu, cho ngay');
         loc.forEach((L, k) => {
@@ -353,28 +370,30 @@
           const chon = id === 'vancomycin' ? sau.slice(1, 2) : sau.slice(1);
           chon.forEach(L => add(L.s - 0.25, id, '', 'mau', P.mau));
         }
-        cach = (nap || P.nap ? 'Nạp ' + (nap || P.nap) + ', sau đó ' : '') + txt + ' sau mỗi buổi lọc' + (P.l72 ? ' (' + P.l72 + ' sau buổi trước khoảng nghỉ 72 giờ)' : '');
+        cach = (nap || P.nap ? 'Nạp ' + (nap || P.nap) + ', sau đó ' : '') + txt + ' sau mỗi buổi lọc' + khoang + (P.l72 ? ' (' + P.l72 + ' sau buổi trước khoảng nghỉ 72 giờ)' : '');
       } else if (P.kieu === 'q' || P.kieu === 'khong') {
         const h = P.h, moc = MOC[h] != null ? MOC[h] : 8;
-        add(now, id, P.nap || P.lieu, P.nap ? 'nap' : 'duy', P.nap ? 'Liều nạp, cho ngay' : 'Liều đầu, cho ngay');
-        for (let x = moc; x < ketThuc; x += h) {
+        const L0 = C(P.lieu);
+        add(now, id, P.nap || L0, P.nap ? 'nap' : 'duy', P.nap ? 'Liều nạp, cho ngay' : 'Liều đầu, cho ngay');
+        const goc = P.kieu === 'khong' && h >= 24 ? now : moc;
+        for (let x = goc; x < ketThuc; x += h) {
           if (x < now + h / 2) continue;
           const L = P.kieu === 'q' && !P.them ? trongLoc(x) : null;
-          if (L) add(L.e, id, P.lieu, 'duy', 'Dời ra sau lọc (giờ thường ' + hhmm(x) + ')');
-          else add(x, id, P.lieu, 'duy', '');
+          if (L) add(L.e, id, L0, 'duy', 'Dời ra sau lọc (giờ thường ' + hhmm(x) + ')');
+          else add(x, id, L0, 'duy', '');
         }
         if (P.them) loc.forEach(L => { if (L.s > now) add(L.e, id, P.them, 'them', 'Liều bổ sung sau lọc'); });
-        cach = (P.nap ? 'Nạp ' + P.nap + ', sau đó ' : '') + P.lieu + ' mỗi ' + h + ' giờ' + (P.them ? '; thêm ' + P.them + ' sau mỗi buổi lọc' : P.kieu === 'q' ? '; liều rơi vào giờ lọc (hoặc trong 2 giờ trước lọc) dời ra sau lọc' : ' (không chỉnh theo lọc máu)');
+        cach = (P.nap ? 'Nạp ' + P.nap + ', sau đó ' : '') + L0 + (L0 !== P.lieu ? ' (khoảng ' + P.lieu + '; ' + lyDo + ')' : '') + ' mỗi ' + h + ' giờ' + (P.them ? '; thêm ' + P.them + ' sau mỗi buổi lọc' : P.kieu === 'q' ? '; liều rơi vào giờ lọc (hoặc trong 2 giờ trước lọc) dời ra sau lọc' : ' (không chỉnh theo lọc máu)');
       } else if (P.kieu === 'ngay') {
-        const T = (bd + dai) % 24;
-        add(now, id, P.nap || P.lieu, P.nap ? 'nap' : 'duy', P.nap ? 'Liều nạp, cho ngay' : 'Liều đầu, cho ngay');
+        const T = (bd + dai) % 24, L0 = C(P.lieu);
+        add(now, id, P.nap || L0, P.nap ? 'nap' : 'duy', P.nap ? 'Liều nạp, cho ngay' : 'Liều đầu, cho ngay');
         for (let dd = 0; dd < soNgay; dd++) {
           const x = 24 * dd + T; if (x < now + 12) continue;
           const L = loc.find(L => L.d === dd);
-          add(x, id, P.lieu, 'duy', L ? 'Ngay sau buổi lọc' : '');
+          add(x, id, L0, 'duy', L ? 'Ngay sau buổi lọc' : '');
         }
         if (P.them) loc.forEach(L => { if (L.s > now) add(L.e + 0.01, id, P.them, 'them', 'Liều bổ sung sau lọc'); });
-        cach = (P.nap ? 'Nạp ' + P.nap + ', sau đó ' : '') + P.lieu + ' mỗi 24 giờ, ngày lọc cho ngay sau lọc' + (P.them ? '; thêm ' + P.them + ' sau lọc' : '');
+        cach = (P.nap ? 'Nạp ' + P.nap + ', sau đó ' : '') + L0 + (L0 !== P.lieu ? ' (khoảng ' + P.lieu + '; ' + lyDo + ')' : '') + ' mỗi 24 giờ, ngày lọc cho ngay sau lọc' + (P.them ? '; thêm ' + P.them + ' sau lọc' : '');
       } else if (P.kieu === 'q48') {
         add(now, id, P.nap || P.lieu, P.nap ? 'nap' : 'duy', P.nap ? 'Liều nạp, cho ngay' : 'Liều đầu, cho ngay');
         for (let x = now + 48; x < ketThuc; x += 48) { const L = trongLoc(x); add(L ? L.e : x, id, P.lieu, 'duy', L ? 'Dời ra sau lọc' : ''); }
@@ -393,5 +412,5 @@
     ghiChu.push('Liều duy trì theo Sanford/tờ hướng dẫn cho lọc máu 3 lần/tuần; nếu buổi lọc dời giờ, cho thuốc ngay khi kết thúc buổi lọc thực tế.');
     return { ngay, thuoc, ghiChu, nguon, kq };
   }
-  return { than, lieu, loTrinh, D, VANCO, lichHD };
+  return { than, lieu, loTrinh, D, VANCO, lichHD, chot };
 });
