@@ -24,7 +24,7 @@ page('A', 'a-nguyen-tac', 'Mười bước khi kê kháng sinh', '''
 <div class="flow">
 <div class="fb fill"><span class="time">1</span><b>Có nhiễm khuẩn thật không?</b> Sốt sau can thiệp, sau thuốc cản quang, viêm tĩnh mạch do hóa chất, huyết khối, gút, phản ứng truyền máu… không cần kháng sinh.</div><div class="arr">▼</div>
 <div class="fb soft"><span class="time">2</span><b>Lấy bệnh phẩm trước</b>: cấy máu 2 bộ (hiếu khí + kỵ khí, 2 vị trí), cấy theo ổ (nước tiểu, đờm, dịch). Không để việc lấy mẫu trì hoãn kháng sinh khi sốc.</div><div class="arr">▼</div>
-<div class="fb soft"><span class="time">3</span><b>Đúng giờ</b>: sốc hoặc khả năng cao nhiễm khuẩn huyết: trong 1 giờ. Nghi ngờ, không sốc: đánh giá nhanh, cho trong 3 giờ nếu vẫn nghi <span class="cls g">SSC 2021</span>[[SSC21]].</div><div class="arr">▼</div>
+<div class="fb soft"><span class="time">3</span><b>Đúng giờ</b>: sốc hoặc khả năng cao nhiễm khuẩn huyết: trong 1 giờ. Nghi ngờ, không sốc: đánh giá nhanh, cho trong 3 giờ nếu vẫn nghi <span class="cls g">SSC 2026</span>[[SSC26]].</div><div class="arr">▼</div>
 <div class="fb soft"><span class="time">4</span><b>Chọn thuốc</b> theo ổ nhiễm, mức nặng, nguy cơ vi khuẩn kháng (kháng sinh trong 90 ngày, nằm viện, catheter, lọc máu), kháng sinh đồ tại khoa, dị ứng, chức năng thận–gan, tương tác thuốc tim mạch.</div><div class="arr">▼</div>
 <div class="fb soft"><span class="time">5</span><b>Liều đầu đủ</b> (liều nạp) bất kể chức năng thận. Chỉnh theo thận từ liều thứ hai.</div><div class="arr">▼</div>
 <div class="fb soft"><span class="time">6</span><b>Ghi bệnh án</b>: chẩn đoán nhiễm khuẩn, lý do chọn, ngày bắt đầu, ngày dự kiến đánh giá lại và ngày dừng.</div><div class="arr">▼</div>
@@ -79,13 +79,13 @@ page('A', 'a-di-ung', 'Dị ứng penicillin & phản ứng chéo', '''
 page('A', 'a-khang-thuoc', 'Vi khuẩn kháng thuốc: chọn thuốc theo vi khuẩn', '''
 <div class="box warn"><span class="lab"><span class="vn">VN</span> Tỷ lệ kháng cao</span>VINARES 2016–2017 (13 bệnh viện): MRSA 73% số chủng S. aureus; E. coli sinh ESBL 59%, K. pneumoniae sinh ESBL 40%; Acinetobacter kháng carbapenem 79%, P. aeruginosa kháng carbapenem 45%[[VINARES21]]. Kháng sinh đồ tại bệnh viện quyết định lựa chọn kinh nghiệm.</div>
 <table class="t">
-<tr><th style="width:24%">Vi khuẩn</th><th>Ưu tiên (IDSA 2024)[[IDSAAMR24]]</th></tr>
-<tr><td>Enterobacterales sinh ESBL</td><td>Viêm bàng quang: nitrofurantoin, TMP-SMX. Ngoài bàng quang, nhiễm khuẩn huyết: <b>carbapenem</b> (meropenem; ertapenem khi ổn định), chuyển uống TMP-SMX hoặc quinolone nếu nhạy. Không dùng pip-tazo dù kháng sinh đồ nhạy (MERINO)[[MERINO18]].</td></tr>
-<tr><td>AmpC (Enterobacter cloacae, Klebsiella aerogenes, Citrobacter freundii)</td><td>Cefepime khi MIC ≤ 2 mg/L; tránh ceftriaxone cho nhiễm khuẩn nặng (dễ chọn lọc kháng).</td></tr>
-<tr><td>Enterobacterales kháng carbapenem (CRE)</td><td>Phải biết loại carbapenemase. KPC, OXA-48: ceftazidime-avibactam (hoặc meropenem-vaborbactam, imipenem-relebactam với KPC). NDM, VIM (metallo): ceftazidime-avibactam <b>+ aztreonam</b>, hoặc cefiderocol.</td></tr>
-<tr><td>P. aeruginosa kháng khó điều trị</td><td>Ceftolozane-tazobactam, ceftazidime-avibactam, imipenem-relebactam, cefiderocol theo kháng sinh đồ.</td></tr>
-<tr><td>A. baumannii kháng carbapenem</td><td>Sulbactam-durlobactam + carbapenem; thay thế: ampicillin-sulbactam liều cao (sulbactam 6–9 g/ngày) phối hợp thêm polymyxin B, minocycline, tigecycline hoặc cefiderocol.</td></tr>
-<tr><td>S. maltophilia</td><td>Phối hợp 2 thuốc: TMP-SMX + minocycline/levofloxacin/cefiderocol, hoặc ceftazidime-avibactam + aztreonam.</td></tr>
+<tr><th style="width:24%">Vi khuẩn</th><th>Ưu tiên (IDSA 2026)[[IDSAAMR26]]</th></tr>
+<tr><td>Enterobacterales sinh ESBL</td><td>Viêm bàng quang: nitrofurantoin, TMP-SMX. Tiết niệu có biến chứng: TMP-SMX hoặc quinolone nếu nhạy, không thì carbapenem. Nhiễm khuẩn huyết, ổ khác: <b>carbapenem</b> (meropenem; ertapenem khi ổn định), rồi chuyển uống nếu nhạy; không dùng pip-tazo dù kháng sinh đồ nhạy (MERINO)[[MERINO18]].</td></tr>
+<tr><td>AmpC (Enterobacter cloacae, Klebsiella aerogenes, Citrobacter freundii)</td><td>Cefepime khi MIC ≤ 8 mg/L và không có ESBL; tránh ceftriaxone cho nhiễm khuẩn nặng (dễ chọn lọc kháng).</td></tr>
+<tr><td>Enterobacterales kháng carbapenem (CRE)</td><td>Phải biết loại carbapenemase. KPC, OXA-48: ceftazidime-avibactam (hoặc meropenem-vaborbactam, imipenem-relebactam với KPC). NDM: aztreonam-avibactam hoặc cefiderocol; không có thì ceftazidime-avibactam <b>+ aztreonam</b>.</td></tr>
+<tr><td>P. aeruginosa kháng khó điều trị</td><td>Ceftolozane-tazobactam (ưu tiên khi viêm phổi), ceftazidime-avibactam, imipenem-relebactam theo kháng sinh đồ; cefiderocol là thay thế ngoài đường niệu.</td></tr>
+<tr><td>A. baumannii kháng carbapenem</td><td>Sulbactam-durlobactam + carbapenem. Chưa có thuốc này: ampicillin-sulbactam liều cao (sulbactam 9 g/ngày) phối hợp cefiderocol, minocycline hoặc polymyxin B.</td></tr>
+<tr><td>S. maltophilia</td><td>Cefiderocol đơn trị. Thay thế: phối hợp 2 thuốc trong số TMP-SMX, minocycline, levofloxacin, aztreonam-avibactam.</td></tr>
 <tr><td>MRSA</td><td>Vancomycin hoặc daptomycin (khuẩn huyết, VNTM); linezolid hoặc vancomycin (viêm phổi)[[IDSAMRSA11]].</td></tr>
 <tr><td>Enterococcus kháng vancomycin</td><td>Linezolid; daptomycin liều cao 8–12 mg/kg cho khuẩn huyết.</td></tr></table>
 <p class="small">Nhiều thuốc mới (sulbactam-durlobactam, cefiderocol, ceftolozane-tazobactam) có thể chưa có hoặc chưa trong danh mục bảo hiểm tại Việt Nam: hội chẩn khoa Dược, Vi sinh, Truyền nhiễm.</p>
@@ -125,7 +125,7 @@ page('A', 'a-thoi-gian', 'Thời gian điều trị: ngắn mà đủ', '''
 <tr><td>VNTM van tự nhiên / van nhân tạo</td><td>2–6 tuần theo vi khuẩn / ≥ 6 tuần[[ESCIE23]]</td></tr>
 <tr><td>C. difficile</td><td>10 ngày[[IDSACDI21]]</td></tr></table>
 <div class="box key"><span class="lab">Đếm ngày từ đâu</span>Từ ngày đầu tiên dùng kháng sinh còn nhạy với vi khuẩn (không tính ngày dùng thuốc vi khuẩn kháng), hoặc từ ngày kiểm soát ổ nhiễm (mổ, dẫn lưu, rút catheter). Viêm nội tâm mạc: từ ngày cấy máu âm đầu tiên.</div>
-<div class="box note"><span class="lab">Procalcitonin</span>Hỗ trợ quyết định ngừng kháng sinh ở viêm phổi, nhiễm khuẩn huyết khi giảm ≥ 80% so với đỉnh hoặc &lt; 0,5 ng/mL, kết hợp lâm sàng[[SSC21]]. Procalcitonin tăng không do nhiễm khuẩn sau phẫu thuật tim, sốc tim, ngừng tuần hoàn.</div>
+<div class="box note"><span class="lab">Procalcitonin</span>Hỗ trợ quyết định ngừng kháng sinh ở viêm phổi, nhiễm khuẩn huyết khi giảm ≥ 80% so với đỉnh hoặc &lt; 0,5 ng/mL, kết hợp lâm sàng[[SSC26]]. Không dùng để quyết định bắt đầu kháng sinh. Procalcitonin tăng không do nhiễm khuẩn sau phẫu thuật tim, sốc tim, ngừng tuần hoàn.</div>
 ''')
 
 page('A', 'a-uong', 'Xuống thang & chuyển đường uống', '''
@@ -168,11 +168,12 @@ page('C', 'c-tong-quan', 'Nhiễm khuẩn liên quan can thiệp tim mạch: t�
 
 page('C', 'c-ie-dich', 'Viêm nội tâm mạc: kháng sinh đích theo vi khuẩn', '''
 <table class="t">
-<tr><th style="width:22%">Vi khuẩn</th><th>Phác đồ (người lớn, thận bình thường)[[ESCIE23]]</th><th style="width:17%">Thời gian</th></tr>
-<tr><td>Liên cầu nhạy penicillin</td><td>Penicillin G 12–18 triệu đơn vị/ngày chia 4–6, hoặc amoxicillin 100–200 mg/kg/ngày chia 4–6, hoặc ceftriaxone 2 g/ngày</td><td>4 tuần (van nhân tạo 6 tuần)</td></tr>
-<tr><td>MSSA, van tự nhiên</td><td>(Flu)cloxacillin/oxacillin 12 g/ngày chia 4–6, hoặc cefazolin 6 g/ngày chia 3</td><td>4–6 tuần</td></tr>
-<tr><td>MRSA, van tự nhiên</td><td>Vancomycin theo AUC, hoặc daptomycin 10 mg/kg/ngày</td><td>4–6 tuần</td></tr>
-<tr><td>Tụ cầu, van nhân tạo</td><td>Thuốc nền như trên + rifampicin 900 mg/ngày chia 3 + gentamicin 3 mg/kg/ngày (2 tuần đầu)</td><td>≥ 6 tuần</td></tr>
+<tr><th style="width:22%">Vi khuẩn</th><th>Phác đồ (người lớn, thận bình thường)[[ESCIE23,AHAIE26]]</th><th style="width:17%">Thời gian</th></tr>
+<tr><td>Liên cầu nhạy penicillin</td><td>Penicillin G 12–18 triệu đơn vị/ngày chia 4–6, hoặc amoxicillin 100–200 mg/kg/ngày chia 4–6, hoặc ceftriaxone 2 g/ngày. Van nhân tạo (AHA): penicillin G 24 triệu đơn vị/ngày</td><td>4 tuần (van nhân tạo 6 tuần)</td></tr>
+<tr><td>Liên cầu nhạy trung gian</td><td>Ceftriaxone 2 g/ngày đơn trị khi ceftriaxone MIC ≤ 0,5 mg/L (AHA 2026)</td><td>4 tuần (van nhân tạo 6 tuần)</td></tr>
+<tr><td>MSSA, van tự nhiên</td><td>(Flu)cloxacillin/oxacillin 12 g/ngày chia 4–6, hoặc cefazolin 6 g/ngày chia 3</td><td>ESC 4–6 tuần; AHA 6 tuần</td></tr>
+<tr><td>MRSA, van tự nhiên</td><td>Vancomycin theo AUC, hoặc daptomycin 10 mg/kg/ngày</td><td>ESC 4–6 tuần; AHA 6 tuần</td></tr>
+<tr><td>Tụ cầu, van nhân tạo</td><td>Thuốc nền như trên + rifampicin 900 mg/ngày chia 3 (hội chẩn: AHA 2026 chưa thống nhất). <b>Không thêm gentamicin</b>: AHA 2026 cho là hại hơn lợi; ESC 2023 còn ghi 3 mg/kg/ngày × 2 tuần</td><td>≥ 6 tuần</td></tr>
 <tr><td>E. faecalis nhạy ampicillin</td><td>Ampicillin 200 mg/kg/ngày (12 g) chia 4–6 + ceftriaxone 4 g/ngày chia 2 (ưu tiên, không độc thận), hoặc ampicillin + gentamicin 3 mg/kg/ngày</td><td>6 tuần</td></tr>
 <tr><td>HACEK</td><td>Ceftriaxone 2 g/ngày</td><td>4 tuần (van nhân tạo 6 tuần)</td></tr></table>
 <div class="box key"><span class="lab">Ở bệnh nhân lọc máu, bệnh thận mạn</span><ul>
@@ -180,7 +181,7 @@ page('C', 'c-ie-dich', 'Viêm nội tâm mạc: kháng sinh đích theo vi khu�
 <li>Cefazolin cho MSSA ở bệnh nhân lọc máu: liều sau mỗi lần lọc (bảng {{bang-hd-1}}), thuận tiện và hiệu quả hơn vancomycin.</li>
 <li>Daptomycin: mỗi 48 giờ, cho sau lọc; theo dõi CK.</li>
 <li>Penicillin G muối kali: 1 triệu đơn vị chứa khoảng 1,7 mEq K⁺, chú ý tăng kali.</li></ul></div>
-<div class="box warn"><span class="lab">Hội chẩn phẫu thuật</span>Áp xe quanh vòng van, block nhĩ thất mới, suy tim do hở van, cấy máu dương kéo dài, nấm hoặc vi khuẩn đa kháng, VNTM van nhân tạo do S. aureus: hội chẩn Endocarditis Team sớm.</div>
+<div class="box warn"><span class="lab">Hội chẩn phẫu thuật</span>Áp xe quanh vòng van, block nhĩ thất mới, suy tim do hở van, cấy máu dương kéo dài, nấm, vi khuẩn đa kháng, S. aureus trên van nhân tạo: hội chẩn sớm. <b>Sau mổ</b>: trừ số ngày đã điều trị trước mổ, nhưng còn tối thiểu 14 ngày sau mổ; cấy van dương không phải tính lại từ đầu[[AHAIE26]]. <b>E. faecalis, S. gallolyticus</b>: nên nội soi đại tràng tìm u.</div>
 ''')
 
 # =============================== D (trang viết tay) ===============================
@@ -581,20 +582,20 @@ page('E', 'ksd', 'Đọc kháng sinh đồ: chọn kháng sinh đích', '''
 <div class="box key"><span class="lab">5 bước (công cụ web chụp ảnh phiếu và làm theo đúng các bước này)</span>
 <div class="num"><span class="n">1</span><div><b>Vi khuẩn gây bệnh hay nhiễm bẩn?</b> Tụ cầu coagulase âm 1/2 chai, S. maltophilia hay Enterococcus trong đờm thường không cần điều trị.</div></div>
 <div class="num"><span class="n">2</span><div><b>Bỏ thuốc kháng tự nhiên</b>: phiếu ghi S cũng không dùng (trang sau)[[EUCASTPHE]].</div></div>
-<div class="num"><span class="n">3</span><div><b>Áp quy tắc chuyên gia</b> (bảng dưới): một kết quả kéo theo cả nhóm thuốc[[EUCASTER13,IDSAAMR24]].</div></div>
+<div class="num"><span class="n">3</span><div><b>Áp quy tắc chuyên gia</b> (bảng dưới): một kết quả kéo theo cả nhóm thuốc[[EUCASTER13,IDSAAMR26]].</div></div>
 <div class="num"><span class="n">4</span><div><b>Bỏ thuốc không tới được ổ nhiễm</b> (trang sau).</div></div>
 <div class="num"><span class="n">5</span><div><b>Chọn thuốc phổ hẹp nhất còn nhạy</b>, chuyển uống khi ổn định, chỉnh liều theo CrCl hoặc lọc máu.</div></div></div>
 <table class="t tt">
 <tr><th style="width:27%">Kết quả trên phiếu</th><th>Xử trí</th></tr>
 <tr><td>Tụ cầu: oxacillin hoặc cefoxitin R (MRSA)</td><td>Kháng mọi beta-lactam trên phiếu. Vancomycin, daptomycin (không dùng cho phổi), linezolid[[IDSAMRSA11]].</td></tr>
 <tr><td>Tụ cầu: oxacillin S (MSSA)</td><td>Oxacillin/cloxacillin hoặc cefazolin; vancomycin kém hơn, chỉ dùng khi dị ứng. Erythromycin R + clindamycin S: hỏi D-test.</td></tr>
-<tr><td>E. coli, Klebsiella kháng ceftriaxone hoặc ceftazidime (nghi ESBL)</td><td>Nhiễm khuẩn huyết, ngoài bàng quang: carbapenem; pip-tazo, cefepime không ưu tiên dù S[[MERINO18]]. Viêm bàng quang: nitrofurantoin, TMP-SMX, quinolone nếu S.</td></tr>
-<tr><td>Enterobacter cloacae, K. aerogenes, Citrobacter freundii</td><td>Bật AmpC khi điều trị: nhiễm khuẩn nặng dùng cefepime dù ceftriaxone S[[IDSAAMR24]].</td></tr>
-<tr><td>Kháng carbapenem (CRE)</td><td>Xác định carbapenemase; ceftazidime-avibactam nếu S (NDM: thêm aztreonam). Hội chẩn truyền nhiễm.</td></tr>
+<tr><td>E. coli, Klebsiella kháng ceftriaxone hoặc ceftazidime (nghi ESBL)</td><td>Nhiễm khuẩn huyết, ngoài bàng quang: carbapenem; pip-tazo, cefepime không ưu tiên dù S[[MERINO18]]. Tiết niệu có biến chứng: TMP-SMX, quinolone nếu S. Viêm bàng quang: nitrofurantoin, TMP-SMX, quinolone nếu S.</td></tr>
+<tr><td>Enterobacter cloacae, K. aerogenes, Citrobacter freundii</td><td>Bật AmpC khi điều trị: nhiễm khuẩn nặng dùng cefepime (MIC ≤ 8) dù ceftriaxone S[[IDSAAMR26]].</td></tr>
+<tr><td>Kháng carbapenem (CRE)</td><td>Xác định carbapenemase; ceftazidime-avibactam nếu S (NDM: aztreonam-avibactam, cefiderocol, hoặc thêm aztreonam). Hội chẩn truyền nhiễm.</td></tr>
 <tr><td>P. aeruginosa</td><td>Còn beta-lactam S thì dùng, truyền kéo dài; aminoglycoside chỉ đơn trị cho đường niệu.</td></tr>
-<tr><td>A. baumannii kháng carbapenem</td><td>Ampicillin-sulbactam liều cao + ít nhất 1 thuốc còn nhạy; không đơn trị.</td></tr>
+<tr><td>A. baumannii kháng carbapenem</td><td>Ampicillin-sulbactam liều cao (sulbactam 9 g/ngày) + ít nhất 1 thuốc còn nhạy; không đơn trị.</td></tr>
 <tr><td>Enterococcus</td><td>Ampicillin S: ampicillin (VNTM E. faecalis: + ceftriaxone). Ampicillin R: vancomycin; VRE: linezolid, daptomycin liều cao.</td></tr>
-<tr><td>S. maltophilia</td><td>TMP-SMX; nặng thì phối hợp levofloxacin hoặc minocycline. Không dùng carbapenem.</td></tr></table>
+<tr><td>S. maltophilia</td><td>Cefiderocol nếu có. Không có: TMP-SMX phối hợp levofloxacin hoặc minocycline. Không dùng carbapenem, ceftazidime.</td></tr></table>
 <p class="small"><b>I</b>: theo EUCAST là “nhạy khi tăng liều” (dùng liều cao, truyền kéo dài); theo CLSI là trung gian, tránh khi còn thuốc S. Cefepime “SDD”: dùng liều cao.</p>
 ''')
 def _tn_rows():

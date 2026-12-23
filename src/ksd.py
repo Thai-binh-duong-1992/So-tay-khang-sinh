@@ -8,7 +8,7 @@ VK: nhóm vi khuẩn. ten_en = tên có thể in trên phiếu.
   tn   = kháng tự nhiên (không dùng dù phiếu ghi S) theo EUCAST Expected Resistant Phenotypes
   uu   = thứ tự ưu tiên (phổ hẹp trước), mã KSD_THUOC
 O: ổ nhiễm.
-Nguồn: EUCAST expert rules/expected phenotypes; IDSA 2024 (Gram âm kháng thuốc); IDSA MRSA 2011; ESC 2023 VNTM; MERINO.
+Nguồn: EUCAST expert rules/expected phenotypes; IDSA 2026 (Gram âm kháng thuốc); IDSA MRSA 2011; ESC 2023 VNTM; MERINO.
 """
 
 KSD_THUOC = {

@@ -114,7 +114,7 @@
     if (o.ghi.length) h += `<div class="card"><h3>Lưu ý</h3><ul>${o.ghi.map(x => '<li>' + esc(x) + '</li>').join('')}</ul></div>`;
     if (o.khong.length) h += `<div class="card"><h3>Không dùng</h3><ul>${Object.entries(nhom).map(([ly, ds]) => `<li><b>${esc(ds.join(', '))}</b>: ${esc(ly)}</li>`).join('')}</ul></div>`;
     if (o.chuaLam.length) h += `<p class="small">Phiếu chưa có: ${esc(o.chuaLam.join(', '))}. Cần thì hỏi phòng vi sinh làm thêm.</p>`;
-    h += '<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>Gợi ý dựa trên S/I/R anh đã soát, quy tắc EUCAST và IDSA 2024. Đối chiếu phiếu gốc, lâm sàng, phác đồ bệnh viện; ca đa kháng nên hội chẩn truyền nhiễm, dược lâm sàng.</div>';
+    h += '<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>Gợi ý dựa trên S/I/R anh đã soát, quy tắc EUCAST và IDSA 2026. Đối chiếu phiếu gốc, lâm sàng, phác đồ bệnh viện; ca đa kháng nên hội chẩn truyền nhiễm, dược lâm sàng.</div>';
     out.innerHTML = h;
     text = [o.vk + ' – ' + o.o, ...o.canhBao.map(x => '! ' + x), 'Đề nghị:', ...o.de.map(x => '- ' + x.ten + (x.lieu ? ': ' + lieuTxt(x) : '')),
       ...(o.han.length ? ['Còn nhạy, không ưu tiên: ' + o.han.map(x => x.ten).join(', ')] : []), ...o.ghi.map(x => '* ' + x)].join('\n');

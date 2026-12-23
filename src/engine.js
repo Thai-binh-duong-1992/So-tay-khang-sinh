@@ -112,7 +112,7 @@
       return `Cân nặng thực ${f0(w)} kg: nạp ${f0(r(2.5 * w, 5))} mg (≈ ${f0(r(25000 * w, 50000))} IU), sau đó ${f0(r(1.5 * w, 5))} mg mỗi 12 giờ. Không chỉnh theo thận.`;
     },
     cefdp(t) { return t.can >= 120 ? 'Cân nặng ≥ 120 kg: 3 g.' : '2 g.'; },
-    vancodp(t) { return `Cân nặng thực ${f0(t.can)} kg: ${f0(Math.min(2000, r(15 * t.can, 250)))} mg.`; },
+    vancodp(t) { return `Cân nặng thực ${f0(t.can)} kg: cấy máy ${f0(Math.min(2000, r(20 * t.can, 250)))} mg; thủ thuật khác ${f0(Math.min(2000, r(15 * t.can, 250)))} mg.`; },
   };
 
   // ---------- 3. Lọc thuốc ----------
@@ -494,20 +494,20 @@
     }
     if (inp.vk === 'ent' || inp.vk === 'ampc') {
       if (cep3.some(k => g(k) === 'R' || g(k) === 'I')) { co.esbl = true; ['cefazolin', 'cefuroxime', 'ceftriaxone', 'cefotaxime'].forEach(k => dat(k, 'R', 'Kháng cephalosporin thế hệ 3')); }
-      if (carb.some(k => g(k) === 'R')) { co.cre = true; canhBao.push('Kháng carbapenem (CRE): đề nghị phòng vi sinh xác định carbapenemase (KPC, OXA-48, NDM). Ceftazidime-avibactam nếu nhạy; men NDM cần ceftazidime-avibactam + aztreonam. Hội chẩn truyền nhiễm, cách ly tiếp xúc.'); }
-      if (co.esbl && !co.cre) ghi.push('Nghi sinh ESBL (kháng ceftriaxone/ceftazidime): nhiễm khuẩn ngoài bàng quang dùng carbapenem; piperacillin-tazobactam, cefepime không ưu tiên dù phiếu ghi S (MERINO, IDSA 2024). Ổn định rồi xuống thang đường uống TMP-SMX hoặc quinolone nếu nhạy.'); if (co.esbl && !co.cre && nang) ghi.push('Sốc nhiễm khuẩn hoặc albumin máu thấp (< 2,5 g/dL): chọn meropenem hoặc imipenem thay ertapenem (IDSA 2024).');
-      if (inp.vk === 'ampc') ghi.push('Enterobacter cloacae, Klebsiella aerogenes, Citrobacter freundii: có thể bật AmpC trong điều trị; nhiễm khuẩn nặng dùng cefepime thay ceftriaxone dù ceftriaxone S (IDSA 2024).');
+      if (carb.some(k => g(k) === 'R')) { co.cre = true; canhBao.push('Kháng carbapenem (CRE): đề nghị phòng vi sinh xác định carbapenemase (KPC, OXA-48, NDM). Ceftazidime-avibactam nếu nhạy; men NDM: aztreonam-avibactam hoặc cefiderocol, không có thì ceftazidime-avibactam + aztreonam (IDSA 2026). Hội chẩn truyền nhiễm, cách ly tiếp xúc.'); }
+      if (co.esbl && !co.cre) ghi.push('Nghi sinh ESBL (kháng ceftriaxone/ceftazidime): nhiễm khuẩn ngoài bàng quang dùng carbapenem; piperacillin-tazobactam, cefepime không ưu tiên dù phiếu ghi S (MERINO, IDSA 2026). Tiết niệu có biến chứng: ưu tiên TMP-SMX hoặc quinolone nếu nhạy. Ổn định rồi xuống thang đường uống TMP-SMX hoặc quinolone nếu nhạy.'); if (co.esbl && !co.cre && nang) ghi.push('Sốc nhiễm khuẩn hoặc albumin máu thấp (< 2,5 g/dL): chọn meropenem hoặc imipenem thay ertapenem (IDSA 2026).');
+      if (inp.vk === 'ampc') ghi.push('Enterobacter cloacae, Klebsiella aerogenes, Citrobacter freundii: có thể bật AmpC trong điều trị; nhiễm khuẩn nặng dùng cefepime (MIC ≤ 8 mg/L, không có ESBL) thay ceftriaxone dù ceftriaxone S (IDSA 2026).');
     }
     if (inp.vk === 'pae') {
       const lo = ['pip-tazo', 'ceftazidime', 'cefepime', 'aztreonam', 'meropenem', 'imipenem', 'ciprofloxacin', 'levofloxacin'];
       const daLam = lo.filter(k => g(k)); if (daLam.length >= 6 && daLam.every(k => g(k) !== 'S')) { co.dtr = true; canhBao.push('P. aeruginosa khó điều trị (DTR): không còn beta-lactam/quinolone nhạy. Ceftazidime-avibactam nếu nhạy, hoặc polymyxin phối hợp; hội chẩn truyền nhiễm.'); }
-      if (carb.some(k => g(k) === 'R') && ['pip-tazo', 'cefepime', 'ceftazidime'].some(k => g(k) === 'S')) ghi.push('Kháng carbapenem nhưng còn nhạy beta-lactam khác: dùng beta-lactam đó, truyền kéo dài (IDSA 2024).');
+      if (carb.some(k => g(k) === 'R') && ['pip-tazo', 'cefepime', 'ceftazidime'].some(k => g(k) === 'S')) ghi.push('Kháng carbapenem nhưng còn nhạy beta-lactam khác: dùng beta-lactam đó, truyền kéo dài (IDSA 2026).');
       ghi.push('Beta-lactam với Pseudomonas: truyền kéo dài 3–4 giờ khi nặng.');
     }
     if (inp.vk === 'aba') {
-      if (carb.some(k => g(k) === 'R')) { co.crab = true; canhBao.push('A. baumannii kháng carbapenem (CRAB): ampicillin-sulbactam liều cao (sulbactam 6–9 g/ngày) phối hợp thêm ít nhất 1 thuốc còn nhạy (polymyxin, tigecycline, minocycline); không dùng đơn trị. Hội chẩn truyền nhiễm.'); }
+      if (carb.some(k => g(k) === 'R')) { co.crab = true; canhBao.push('A. baumannii kháng carbapenem (CRAB): ampicillin-sulbactam liều cao (sulbactam 9 g/ngày) phối hợp thêm ít nhất 1 thuốc còn nhạy (polymyxin B, minocycline, cefiderocol); không dùng đơn trị. Hội chẩn truyền nhiễm.'); }
     }
-    if (inp.vk === 'steno') { ghi.push('S. maltophilia: TMP-SMX là lựa chọn đầu; nhiễm khuẩn nặng phối hợp 2 thuốc (TMP-SMX + levofloxacin hoặc minocycline/tigecycline) đến khi cải thiện (IDSA 2024). Thường là vi khuẩn định cư ở đờm: chỉ điều trị khi có bằng chứng nhiễm khuẩn.'); }
+    if (inp.vk === 'steno') { ghi.push('S. maltophilia: ưu tiên cefiderocol đơn trị; không có thì phối hợp 2 thuốc còn nhạy (TMP-SMX + levofloxacin hoặc minocycline) (IDSA 2026). Thường là vi khuẩn định cư ở đờm: chỉ điều trị khi có bằng chứng nhiễm khuẩn.'); }
     if (V.gram === '-' && o === 'bung') ghi.push('Ổ bụng: cần phủ kỵ khí. Nếu thuốc chọn không phải piperacillin-tazobactam, carbapenem, amoxicillin-clavulanate hay ampicillin-sulbactam thì thêm metronidazole.');
     // --- xếp loại từng thuốc ---
     const ctx = { t: null, hd: inp.trangThai === 'hd', diUng: inp.diUng || 'khong', qtc: +inp.qtc || 0 };
@@ -544,7 +544,7 @@
       if ((inp.vk === 'efa' || inp.vk === 'efm') && g('ampicillin') === 'S' && ['vancomycin', 'teicoplanin', 'linezolid', 'daptomycin'].includes(k)) lyHan.push('ampicillin nhạy: chỉ dùng khi dị ứng penicillin');
       if (inp.vk === 'strep' && (g('penicillin') === 'S' || g('ceftriaxone') === 'S') && ['vancomycin', 'linezolid', 'levofloxacin'].includes(k)) lyHan.push('còn beta-lactam nhạy: chỉ dùng khi dị ứng');
       if ((inp.vk === 'sau' || inp.vk === 'cons') && k === 'tmp-smx' && ['mau', 'phoi'].includes(o)) lyHan.push('kém vancomycin/beta-lactam cho nhiễm khuẩn nặng; dùng cho da mô mềm hoặc xuống thang đường uống theo hội chẩn');
-      if (inp.vk === 'steno' && k === 'ceftazidime') lyHan.push('IDSA 2024 không còn khuyến cáo ceftazidime cho S. maltophilia');
+      if (inp.vk === 'steno' && k === 'ceftazidime') lyHan.push('IDSA 2026 không còn khuyến cáo ceftazidime cho S. maltophilia');
       if (co.crab && ['colistin', 'polymyxin-b', 'tigecycline', 'doxycycline', 'amikacin', 'gentamicin', 'levofloxacin', 'tmp-smx'].includes(k)) lyHan.push('CRAB: chỉ dùng phối hợp, không đơn trị');
       const lieuT = t || ctx.hd ? lieu(id, t || { crcl: 0, can: +inp.can || 60 }, ctx.hd) : null;
       if (lieuT) { lieuT.chot = chot(lieuT.lieu, nang); if (lieuT.tinh) { const c = chot(lieuT.tinh, nang); if (c) lieuT.tinh = c.lieu; } }
