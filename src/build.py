@@ -174,7 +174,7 @@ for k in REFS:
     if k not in order: print('Tài liệu không dùng:', k)
 RN = {k: i+1 for i, k in enumerate(order)}
 
-REFS_PER_PAGE = 14
+REFS_PER_PAGE = 15
 nref_pages = (len(order) + REFS_PER_PAGE - 1) // REFS_PER_PAGE
 TOC_PAGES = 3
 pno = {}
@@ -248,7 +248,7 @@ def build_print():
 <h1>Sổ tay<br>sử dụng<br>kháng sinh</h1>
 <p class="lead">Phác đồ kinh nghiệm theo hội chứng · nhiễm khuẩn liên quan tim mạch can thiệp và mạch máu · chỉnh liều ở bệnh thận mạn chưa lọc máu và lọc máu chu kỳ · công cụ tính lộ trình trên bản web</p></div>
 <div class="cv2"><div class="tags">{''.join(f'<span style="--c:{COL[SECS[s][1]]}"><b>{s}</b>{SECS[s][0]}</span>' for s in 'ABCDE')}</div>
-<p class="meta">Theo IDSA, ESC 2023, SSC 2021, EHRA, KDIGO, ESVS và hướng dẫn Bộ Y tế<br><b>{VERSION}</b></p></div></section>''')
+<p class="meta">Theo IDSA, ESC 2023, SSC 2021 và 2026, EHRA, KDIGO, ESVS và hướng dẫn Bộ Y tế<br><b>{VERSION}</b></p></div></section>''')
     first = P[0]
     pages.append(frame(2, first['sec'], first['title'], sub(first['html'])))
     groups = []

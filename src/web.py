@@ -4,7 +4,7 @@ import re, json, html, pathlib, shutil
 import build as B
 import export
 ROOT = B.ROOT; OUT = ROOT/'web'; OUT.mkdir(exist_ok=True)
-CACHE = 'sotay-khangsinh-v10'
+CACHE = 'sotay-khangsinh-v11'
 VAR = {k: f'var(--{k})' for k in ['navy2', 'A', 'B', 'C', 'D', 'E', 'F']}
 css = (ROOT/'web.css').read_text()
 css += '''
@@ -330,7 +330,7 @@ home = f'''<section class="view" id="v-home" data-id="home" style="max-width:non
 <p class="org">Khoa Tim mạch Can thiệp · BVĐK Hồng Hưng</p>
 <h1>Sổ tay sử dụng kháng sinh</h1>
 <p class="lead">Phác đồ kinh nghiệm theo hội chứng, nhiễm khuẩn liên quan tim mạch can thiệp và mạch máu, chỉnh liều ở bệnh thận mạn chưa lọc máu và lọc máu chu kỳ, công cụ tính lộ trình kháng sinh.</p>
-<div class="meta"><span class="pill">IDSA · ESC 2023 · SSC 2021 · EHRA · KDIGO · Bộ Y tế</span><span class="pill g">{B.VERSION}</span></div>
+<div class="meta"><span class="pill">IDSA · ESC 2023 · SSC 2021, 2026 · EHRA · KDIGO · Bộ Y tế</span><span class="pill g">{B.VERSION}</span></div>
 <div class="hs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q2" type="search" placeholder="Tìm: vancomycin, lọc máu, ESBL, ổ máy…" autocomplete="off" aria-label="Tìm trong sổ tay"><div class="res" id="r2"></div></div>
 <a class="dl" href="#cong-cu" style="margin-right:10px">Mở công cụ tính lộ trình</a>
 <a class="dl" href="{B.PDF_NAME}" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Bản PDF {B.TOTAL} trang</a></div>

@@ -87,7 +87,7 @@ dict(id='nkh', sec='B', ten='Nhiễm khuẩn huyết, sốc nhiễm khuẩn chư
   'Liều đầu tiên luôn đủ liều, không giảm theo thận. Beta-lactam: truyền kéo dài sau liều nạp.',
   'Dùng procalcitonin cùng đánh giá lâm sàng để quyết định ngừng.'],
  cb='Không chờ creatinin để cho liều đầu. Chỉnh liều theo thận từ liều thứ hai.',
- ref=['SSC21','BLING3']),
+ ref=['SSC21','SSC26','BLING3']),
 
 dict(id='da-khong-mu', sec='B', ten='Viêm mô tế bào, viêm quầng (không mủ)', co=['nang','mrsa'],
  mo='Đỏ, nóng, đau lan tỏa, không có ổ mủ. Thường do liên cầu.',

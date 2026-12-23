@@ -43,7 +43,7 @@ page('A', 'a-pkpd', 'Dược động học, dược lực học & cách cho li�
 <tr><td>AUC/MIC</td><td>Vancomycin, quinolone, linezolid, polymyxin</td><td>Vancomycin đích AUC 400–600 mg·h/L; quinolone: liều đủ cao, giãn khoảng cách khi suy thận.</td></tr></table>
 <div class="box key"><span class="lab">Liều nạp không chỉnh theo thận</span>Liều nạp phụ thuộc thể tích phân bố, không phụ thuộc độ thanh thải. Sốc nhiễm khuẩn, phù, giảm albumin, sau bù dịch: thể tích phân bố tăng, nồng độ thấp hơn dự kiến. Vì vậy liều đầu luôn đầy đủ[[MATZKE11]].</div>
 <h3>Truyền kéo dài beta-lactam</h3>
-<ul><li>SSC 2021 gợi ý truyền kéo dài cho liều duy trì beta-lactam ở bệnh nhân nhiễm khuẩn huyết, sốc (khuyến cáo yếu)[[SSC21]].</li>
+<ul><li>SSC 2026 khuyến cáo (mạnh) truyền kéo dài cho liều duy trì beta-lactam, sau liều nạp, ở bệnh nhân nhiễm khuẩn huyết, sốc nhiễm khuẩn; bản 2021 chỉ gợi ý[[SSC26]].</li>
 <li>BLING III (7.031 bệnh nhân hồi sức): truyền liên tục không làm giảm tử vong 90 ngày có ý nghĩa thống kê nhưng tăng tỷ lệ khỏi lâm sàng[[BLING3]].</li>
 <li>Thực hành: liều nạp truyền 30 phút, sau đó truyền mỗi liều trong 3–4 giờ (pip-tazo, meropenem, cefepime). Kiểm tra độ ổn định dung dịch và tương kỵ với thuốc tim mạch truyền cùng đường.</li></ul>
 <h3>Khi liều chuẩn có thể chưa đủ</h3>
@@ -458,7 +458,7 @@ page('B', 'virus-1', 'Kháng virus: cúm, herpes & zona', '''
 page('B', 'virus-2', 'Kháng virus: COVID-19 & thuốc tim mạch', '''
 <table class="t">
 <tr><th style="width:26%">Thuốc</th><th>Liều, chỉnh theo thận</th></tr>
-<tr><td>Nirmatrelvir/ritonavir <span class="ck">ĐỐI CHIẾU</span></td><td>300/100 mg uống mỗi 12 giờ × 5 ngày, trong 5 ngày đầu. eGFR 30–59: 150/100 mg mỗi 12 giờ. eGFR &lt; 30, lọc máu: đối chiếu nhãn hiện hành[[LABEL]].</td></tr>
+<tr><td>Nirmatrelvir/ritonavir</td><td>300/100 mg uống mỗi 12 giờ × 5 ngày, trong 5 ngày đầu. eGFR 30–59: 150/100 mg mỗi 12 giờ. eGFR &lt; 30, kể cả lọc máu: ngày 1 300/100 mg một lần, ngày 2–5 150/100 mg một lần/ngày; ngày lọc uống sau lọc[[LABEL]].</td></tr>
 <tr><td>Remdesivir</td><td>200 mg TM ngày 1, sau đó 100 mg/ngày (3 ngày ngoại trú nguy cơ cao; 5 ngày nằm viện). Nhãn hiện hành không chỉnh theo thận. Theo dõi nhịp chậm xoang, men gan.</td></tr>
 <tr><td>Molnupiravir</td><td>800 mg uống mỗi 12 giờ × 5 ngày; không chỉnh theo thận, gần như không tương tác.</td></tr></table>
 <table class="t tt">
