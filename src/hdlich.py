@@ -46,8 +46,10 @@ HDLICH = {
  'clarithromycin': dict(kieu='ngay', lieu='500 mg'),
  'doxycycline': dict(kieu='khong', h=12, lieu='100 mg'),
  'metronidazole': dict(kieu='q', h=12, lieu='500 mg'),
+ 'metro-tc':    dict(kieu='q', h=8, lieu='500 mg'),
  'clindamycin': dict(kieu='khong', h=8, lieu='600 mg'),
- 'rifampicin':  dict(kieu='khong', h=24, lieu='600 mg uống'),
+ 'clinda-po':   dict(kieu='khong', h=6, lieu='300–450 mg uống'),
+ 'rifampicin':  dict(kieu='khong', h=8, lieu='300 mg uống'),
  'fluconazole': dict(kieu='sauLoc', nap='800 mg', lieu='400 mg'),
  'caspofungin': dict(kieu='khong', h=24, nap='70 mg', lieu='50 mg'),
  'micafungin':  dict(kieu='khong', h=24, lieu='100 mg'),
@@ -55,6 +57,7 @@ HDLICH = {
  'oseltamivir': dict(kieu='sauLoc', lieu='30 mg uống'),
  'remdesivir':  dict(kieu='khong', h=24, nap='200 mg', lieu='100 mg'),
  'vanco-po':    dict(kieu='khong', h=6, lieu='125 mg uống'),
+ 'vanco-po-tc': dict(kieu='khong', h=6, lieu='500 mg uống'),
  'fidaxomicin': dict(kieu='khong', h=12, lieu='200 mg uống'),
 }
 
@@ -79,7 +82,7 @@ PHA = {
  'meropenem':   dict(lo='Lọ 500 mg hoặc 1 g', hn='10 mL nước cất/500 mg (20 mL/1 g)', pha='50–100 mL NaCl 0,9%', tg='15–30 phút (hoặc kéo dài 3 giờ)', kv='Pha xong dùng ngay, nhất là khi truyền kéo dài'),
  'imipenem':    dict(lo='Lọ 500 mg', hn='Lắc với 10 mL dịch truyền', pha='100 mL NaCl 0,9%', tg='20–30 phút (1 g: 40–60 phút)', kv='Truyền nhanh gây buồn nôn, nôn'),
  'aztreonam':   dict(lo='Lọ 1 g', hn='3 mL nước cất/1 g', pha='50–100 mL NaCl 0,9%', tg='20–60 phút', kv=''),
- 'vancomycin':  dict(lo='Lọ 500 mg hoặc 1 g', hn='10 mL nước cất/500 mg (20 mL/1 g)', pha='≤ 5 mg/mL (ngoại vi), ≤ 10 mg/mL (trung tâm)', tg='≥ 60 phút mỗi 1 g (≤ 10 mg/phút)', kv='Truyền nhanh: phản ứng truyền (đỏ bừng, tụt huyết áp)'),
+ 'vancomycin':  dict(lo='Lọ 500 mg hoặc 1 g', hn='10 mL nước cất/500 mg (20 mL/1 g)', pha='≤ 5 mg/mL (ngoại vi), ≤ 10 mg/mL (trung tâm)', tg='≤ 10 mg/phút, không dưới 60 phút (1 g ≈ 100 phút)', kv='Truyền nhanh: phản ứng truyền (đỏ bừng, tụt huyết áp)'),
  'teicoplanin': dict(lo='Lọ 200/400 mg + ống dung môi', hn='Bơm dung môi chậm, lăn nhẹ, không lắc', pha='Tiêm TM 3–5 phút hoặc pha 100 mL', tg='30 phút', kv=''),
  'linezolid':   dict(lo='Túi 600 mg/300 mL pha sẵn', hn='Không cần', pha='Truyền nguyên túi', tg='30–120 phút', kv=''),
  'daptomycin':  dict(lo='Lọ 500 mg', hn='10 mL NaCl 0,9%, để yên 10 phút, xoay nhẹ', pha='50 mL NaCl 0,9%', tg='30 phút (hoặc tiêm TM 2 phút)', kv='Không pha glucose'),
@@ -105,3 +108,4 @@ PHA = {
  'aciclovir':   dict(lo='Lọ 250 mg hoặc 500 mg', hn='10 mL nước cất/250 mg (25 mg/mL)', pha='Pha loãng ≤ 7 mg/mL (500 mg trong ≥ 100 mL)', tg='≥ 1 giờ', kv='Không tiêm nhanh (tủa tinh thể ở ống thận)'),
  'remdesivir':  dict(lo='Lọ bột 100 mg', hn='19 mL nước cất', pha='100 hoặc 250 mL NaCl 0,9%', tg='30–120 phút', kv=''),
 }
+PHA['metro-tc'] = PHA['metronidazole']

@@ -39,20 +39,19 @@
     if (!(i.can >= 25 && i.can <= 250)) loi.push('Cân nặng 25–250 kg.');
     if (!(i.cao >= 120 && i.cao <= 220)) loi.push('Chiều cao 120–220 cm.');
     if (i.trangThai !== 'hd') {
-      if ($('#v-nhapcrcl').checked) { i.crcl = +val('#v-crcl'); if (!(i.crcl > 0 && i.crcl < 250)) loi.push('CrCl 1–250 mL/phút.'); }
+      if ($('#v-nhapcrcl').checked) { i.crcl = +val('#v-crcl'); if (!(i.crcl >= 1 && i.crcl <= 250)) loi.push('CrCl 1–250 mL/phút.'); }
       else {
         if (!(i.tuoi >= 18 && i.tuoi <= 110)) loi.push('Tuổi 18–110.');
-        if (!(i.cr > 0)) loi.push('Nhập creatinin (hoặc chọn nhập CrCl trực tiếp).');
+        const e = KS.kiemCr(i.cr, i.donVi); if (e) loi.push(+i.cr > 0 ? e : 'Nhập creatinin (hoặc chọn nhập CrCl trực tiếp).');
         if (!loi.length) { const t = KS.than(i); i.crcl = t.crcl; i.t = t; }
       }
     }
     return { i, loi };
   }
-  let last = null;
   function khoiDau() {
     const { i, loi } = benhNhan(), out = $('#v-out1');
     if (loi.length) { out.innerHTML = '<div class="wa">' + loi.map(esc).join('<br>') + '</div>'; return; }
-    const k = V.vKhoiDau(i); last = { i, k };
+    const k = V.vKhoiDau(i);
     const p = k.pop;
     let h = '<div class="card"><h3>Ước tính động học (mô hình quần thể Matzke)</h3><div class="kv">';
     h += i.trangThai === 'hd' ? '<div><small>Thận</small><b>Lọc máu chu kỳ</b></div>' : `<div><small>CrCl dùng để tính</small><b>${f0(i.crcl)} mL/phút</b>${i.t ? '<small>Cockcroft-Gault, ' + esc(i.t.wcgTen) + '</small>' : '<small>nhập trực tiếp</small>'}</div>`;
@@ -67,10 +66,13 @@
       h += `<div class="c">Bắt đầu ngay sau khi truyền xong liều nạp. Chia 2 túi mỗi 12 giờ: mỗi túi ${f0(L.ngay / 2)} mg trong ${tui.the} mL, chạy <b>${f1(tui.the / 12)} mL/giờ</b> (≈ ${giotTxt(tui.the / 12)}). AUC dự đoán ≈ ${f0(L.aucDuDoan)} mg·h/L.</div></div>`;
     } else if (k.phacDo) {
       const d = k.phacDo;
-      h += `<div class="rx them"><div class="v">Duy trì · truyền ngắt quãng, đích AUC 400–600</div><div class="n">${f0(d.dose)} mg mỗi ${d.tau} giờ</div>`;
+      h += `<div class="rx them"><div class="v">Duy trì · truyền ngắt quãng, đích AUC 400–600</div><div class="n">${k.theoNongDo ? 'Theo nồng độ, không cho liều cố định' : f0(d.dose) + ' mg mỗi ' + d.tau + ' giờ'}</div>`;
+      if (k.theoNongDo) h += `<div class="c">Đo nồng độ 24 giờ sau liều nạp; chỉ nhắc liều khi &lt; 15–20 mg/L. Tham khảo từ mô hình (không dùng làm y lệnh): ${f0(d.dose)} mg mỗi ${d.tau} giờ.</div></div>`;
+      else {
       h += `<div class="m">Liều đầu duy trì: ${d.tau} giờ sau khi bắt đầu liều nạp. Dự đoán ở bình nguyên: AUC₂₄ ≈ ${f0(d.auc)}, đỉnh ≈ ${f1(d.cmax)}, đáy ≈ ${f1(d.cmin)} mg/L.</div><div class="c">${phaTxt(d.dose, i.duong)}</div>`;
       if (k.khac.length) h += '<details><summary>Phác đồ thay thế</summary><ul>' + k.khac.map(x => `<li>${f0(x.dose)} mg mỗi ${x.tau} giờ: AUC ≈ ${f0(x.auc)}, đáy ≈ ${f1(x.cmin)}</li>`).join('') + '</ul></details>';
       h += '</div>';
+      }
     }
     h += `<div class="card"><h3>Lịch theo dõi</h3><ul><li><b>Nồng độ:</b> ${esc(k.mau)}</li>`;
     h += '<li><b>Creatinin:</b> trước khi bắt đầu, sau đó mỗi 24 giờ khi nặng hoặc dùng cùng thuốc độc thận, mỗi 48–72 giờ khi ổn định.</li>';
@@ -79,7 +81,7 @@
     h += '<li>Công thức máu mỗi tuần nếu dùng &gt; 7 ngày.</li></ul><p class="m">Nhập kết quả nồng độ ở thẻ “Hiệu chỉnh theo nồng độ”.</p></div>';
     out.innerHTML = h;
     // điền sẵn thẻ hiệu chỉnh
-    if (k.phacDo) { $('#h-dose').value = k.phacDo.dose; $('#h-tau').value = k.phacDo.tau; $('#h-t2').value = k.phacDo.tau - 0.5; }
+    if (k.phacDo && !k.theoNongDo) { $('#h-dose').value = k.phacDo.dose; $('#h-tau').value = k.phacDo.tau; $('#h-t2').value = k.phacDo.tau - 0.5; }
     if (k.ci) { $('#h-ngay').value = k.lienTuc.ngay; $('#h-mode').value = 'lt'; veMode(); }
     if (k.hd) { $('#h-hdlieu').value = k.duyTri.lo; $('#h-mode').value = 'hd'; veMode(); }
   }
@@ -89,7 +91,7 @@
     let r, h = '';
     if (m === 'lt') {
       r = V.vLienTuc({ css: val('#h-css'), ngay: val('#h-ngay') });
-      if (!(+val('#h-css') > 0 && +val('#h-ngay') > 0)) { out.innerHTML = '<div class="wa">Nhập Css và liều ngày đang truyền.</div>'; return; }
+      if (r.loi) { out.innerHTML = '<div class="wa">' + esc(r.loi) + '</div>'; return; }
       const tui = V.vPha(r.moi / 2, duong);
       h = `<div class="card"><h3>Kết quả</h3><div class="kv"><div><small>AUC₂₄ = 24 × Css</small><b>${f0(r.auc)}</b></div><div><small>Độ thanh thải</small><b>${f1(r.cl)} L/giờ</b></div></div><div class="${+val('#h-css') >= 20 && +val('#h-css') <= 25 ? 'in' : 'wa'}">${esc(r.ket)}</div>`;
       h += `<div class="rx"><div class="v">Liều ngày mới (Css đích 22,5)</div><div class="n">${f0(r.moi)} mg/24 giờ = ${f1(r.mgGio)} mg/giờ</div><div class="c">2 túi mỗi 12 giờ, mỗi túi ${f0(r.moi / 2)} mg trong ${tui.the} mL, chạy ${f1(tui.the / 12)} mL/giờ. Đo lại Css sau 24 giờ.</div></div></div>`;
@@ -97,13 +99,16 @@
     }
     if (m === 'hd') {
       r = V.vLocMau({ truoc: val('#h-truoc'), lieu: val('#h-hdlieu') });
-      h = `<div class="card"><h3>Kết quả</h3><div class="in">${esc(r.ket)}</div>` + (r.moi ? `<div class="rx"><div class="v">Liều sau buổi lọc</div><div class="n">${f0(r.moi)} mg</div><div class="c">${phaTxt(r.moi, duong)}</div></div>` : '') + '<p class="m">Đo lại trước buổi lọc kế tiếp nếu đổi liều; ổn định thì mỗi tuần.</p></div>';
+      if (r.loi) { out.innerHTML = '<div class="wa">' + esc(r.loi) + '</div>'; return; }
+      h = `<div class="card"><h3>Kết quả</h3><div class="${+val('#h-truoc') >= 15 && +val('#h-truoc') <= 20 ? 'in' : 'wa'}">${esc(r.ket)}</div>` + (r.moi ? `<div class="rx"><div class="v">Liều sau buổi lọc</div><div class="n">${f0(r.moi)} mg</div><div class="c">${phaTxt(r.moi, duong)}</div></div>` : '') + '<p class="m">Đo lại trước buổi lọc kế tiếp nếu đổi liều; ổn định thì mỗi tuần.</p></div>';
       out.innerHTML = h; return;
     }
     const inp = { dose: val('#h-dose'), tau: val('#h-tau'), c1: val('#h-c1'), t1: val('#h-t1'), c2: val('#h-c2'), t2: val('#h-t2'), muc: 500 };
     if (m === 'mot') {
-      if (!last || last.k.hd) { out.innerHTML = '<div class="wa">Tính “Liều khởi đầu” trước để có Vd quần thể của bệnh nhân.</div>'; return; }
-      inp.crcl = last.i.crcl; inp.can = last.i.can;
+      const b = benhNhan();
+      if (b.i.trangThai === 'hd') { out.innerHTML = '<div class="wa">Bệnh nhân lọc máu chu kỳ: chọn loại mẫu “nồng độ trước lọc”.</div>'; return; }
+      if (b.loi.length) { out.innerHTML = '<div class="wa">Cần thông tin bệnh nhân ở thẻ “Liều khởi đầu”:<br>' + b.loi.map(esc).join('<br>') + '</div>'; return; }
+      inp.crcl = b.i.crcl; inp.can = b.i.can;
       r = V.vMotMau(inp);
     } else r = V.vHaiMau(inp);
     if (r.loi) { out.innerHTML = '<div class="wa">' + esc(r.loi) + '</div>'; return; }
@@ -117,6 +122,8 @@
     }
     out.innerHTML = h;
   }
+  // đổi đầu vào sau khi tính: xóa kết quả cũ (thẻ 2 dùng cả thông tin ở thẻ 1)
+  root.addEventListener('input', e => { if (e.target.closest('#vp1')) $('#v-out1').innerHTML = ''; $('#v-out2').innerHTML = ''; });
   $('#v-go').addEventListener('click', khoiDau);
   $('#h-go').addEventListener('click', hieuChinh);
   // nhận dữ liệu từ công cụ lộ trình

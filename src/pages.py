@@ -4,8 +4,8 @@ from c0 import page
 
 page('M', 'cach-dung', 'Cách dùng sổ tay & ký hiệu', '''
 <div class="box key"><span class="lab">Ba cách tra</span>
-<div class="num"><span class="n">1</span><div><b>Biết hội chứng</b>: phần B (nhiễm khuẩn thường gặp, {{cap}}–{{cdi}}) và phần C (tim mạch can thiệp, mạch máu, {{c-tong-quan}}–{{graft}}). Mỗi trang có phác đồ kinh nghiệm, thời gian, lưu ý.</div></div>
-<div class="num"><span class="n">2</span><div><b>Cần chỉnh liều</b>: bệnh thận mạn chưa lọc máu và lọc máu chu kỳ ở phần D ({{d-uoc-tinh}}–{{bang-hd-1}}).</div></div>
+<div class="num"><span class="n">1</span><div><b>Biết hội chứng</b>: phần B (nhiễm khuẩn thường gặp, {{cap}}–{{virus-2}}) và phần C (tim mạch can thiệp, mạch máu, {{c-tong-quan}}–{{graft}}). Mỗi trang có phác đồ kinh nghiệm, thời gian, lưu ý.</div></div>
+<div class="num"><span class="n">2</span><div><b>Cần chỉnh liều</b>: bệnh thận mạn chưa lọc máu và lọc máu chu kỳ ở phần D ({{d-uoc-tinh}}–{{d-pd-crrt}}).</div></div>
 <div class="num"><span class="n">3</span><div><b>Muốn ra lộ trình cho một bệnh nhân cụ thể</b>: <b>công cụ tính trên bản web</b> ({{cong-cu}}): nhập cân nặng, chiều cao, giới, tuổi, creatinin, tình trạng thận, vấn đề lâm sàng, dị ứng, thuốc tim mạch đang dùng; máy tính CrCl, eGFR, chọn thuốc và liều.</div></div></div>
 <h3>Ký hiệu</h3>
 <table class="t plain">
@@ -97,9 +97,9 @@ page('A', 'a-tdm', 'Theo dõi nồng độ: vancomycin & aminoglycoside', '''
 <tr><td style="width:30%">Đích</td><td>AUC₂₄ 400–600 mg·h/L (giả định MIC 1 mg/L) cho nhiễm khuẩn MRSA nặng. Không còn khuyến cáo nồng độ đáy 15–20 mg/L đơn thuần: tăng độc thận mà không tăng hiệu quả.</td></tr>
 <tr><td>Cách ước tính AUC</td><td>Phần mềm Bayes (1–2 mẫu) hoặc 2 mẫu ở trạng thái ổn định (đỉnh 1–2 giờ sau truyền + đáy) theo công thức động học bậc nhất.</td></tr>
 <tr><td>Liều nạp</td><td>20–35 mg/kg cân nặng thực (tối đa 3 g) ở bệnh nhân nặng, kể cả suy thận, lọc máu.</td></tr>
-<tr><td>Duy trì</td><td>15–20 mg/kg mỗi 8–12 giờ khi thận bình thường; giãn khoảng cách theo CrCl (bảng {{bang-ckd-1}}).</td></tr>
+<tr><td>Duy trì</td><td>15–20 mg/kg mỗi 8–12 giờ khi thận bình thường; thận kém: giảm tổng liều ngày, giãn khoảng cách theo AUC (bảng tính sẵn {{vanco-1}}).</td></tr>
 <tr><td>Lọc máu chu kỳ</td><td>Theo nồng độ trước lọc 15–20 mg/L (tương ứng AUC mục tiêu); đo ít nhất mỗi tuần.</td></tr>
-<tr><td>Truyền</td><td>≤ 1 g/giờ (≥ 60 phút mỗi 1 g) để tránh phản ứng truyền (đỏ da, tụt áp).</td></tr></table>
+<tr><td>Truyền</td><td>≤ 10 mg/phút và không dưới 60 phút (1 g ≈ 100 phút, 1,5 g 150 phút, 2 g 200 phút) để tránh phản ứng truyền (đỏ da, tụt áp).</td></tr></table>
 <div class="box warn"><span class="lab">Độc thận</span>Nguy cơ tăng khi AUC &gt; 600–800, dùng &gt; 7 ngày, phối hợp aminoglycoside, lợi tiểu quai liều cao, thuốc cản quang. Đo creatinin mỗi 24–48 giờ.</div>
 <h3>Aminoglycoside</h3>
 <ul><li><b>Liều mở rộng</b> (gentamicin 5–7 mg/kg, amikacin 15–20 mg/kg): đo 1 nồng độ 6–14 giờ sau liều đầu, đặt lên toán đồ Hartford để chọn khoảng cách 24/36/48 giờ[[NICOLAU95]].</li>
@@ -112,7 +112,7 @@ page('A', 'a-tdm', 'Theo dõi nồng độ: vancomycin & aminoglycoside', '''
 page('A', 'a-thoi-gian', 'Thời gian điều trị: ngắn mà đủ', '''
 <table class="t">
 <tr><th style="width:42%">Bệnh cảnh</th><th>Thời gian (khi đáp ứng tốt)</th></tr>
-<tr><td>Viêm phổi cộng đồng</td><td>≥ 5 ngày, đã ổn định lâm sàng 48 giờ[[IDSACAP19]]</td></tr>
+<tr><td>Viêm phổi cộng đồng</td><td>Không nặng, đã ổn định: có thể &lt; 5 ngày, tối thiểu 3 ngày[[ATSCAP25]]; nặng: ≥ 5 ngày, đã ổn định lâm sàng 48 giờ[[IDSACAP19]]</td></tr>
 <tr><td>Viêm phổi bệnh viện, thở máy</td><td>7 ngày[[IDSAHAP16]]</td></tr>
 <tr><td>Viêm bàng quang không biến chứng</td><td>1–7 ngày tùy thuốc (fosfomycin 1 liều, nitrofurantoin 5 ngày)</td></tr>
 <tr><td>Nhiễm khuẩn tiết niệu có biến chứng, viêm thận bể thận, kể cả khuẩn huyết Gram âm</td><td>7 ngày (beta-lactam) hoặc 5–7 ngày (quinolone)[[IDSACUTI25]]</td></tr>
@@ -120,12 +120,12 @@ page('A', 'a-thoi-gian', 'Thời gian điều trị: ngắn mà đủ', '''
 <tr><td>Viêm đường mật đã dẫn lưu</td><td>4–7 ngày[[TG18]]</td></tr>
 <tr><td>Viêm mô tế bào</td><td>5 ngày, kéo dài nếu chưa cải thiện[[IDSASSTI14]]</td></tr>
 <tr><td>Khuẩn huyết do tụ cầu coagulase âm, đã rút catheter</td><td>5–7 ngày</td></tr>
-<tr><td>Khuẩn huyết S. aureus không biến chứng</td><td>≥ 14 ngày TM; có biến chứng 4–6 tuần[[IDSAMRSA11]]</td></tr>
-<tr><td>Nhiễm khuẩn túi máy (đã rút hệ thống)</td><td>10–14 ngày[[EHRA20]]</td></tr>
+<tr><td>Khuẩn huyết S. aureus không biến chứng</td><td>≥ 14 ngày TM; có biến chứng 4–6 tuần[[IDSAMRSA11]]; nguy cơ cao mà không thấy ổ sâu: {{sab}}</td></tr>
+<tr><td>Nhiễm khuẩn túi máy (đã rút hệ thống)</td><td>Có mủ 10 ngày, chỉ lộ máy 7 ngày[[AHACIED24]]; EHRA 10–14 ngày[[EHRA20]]</td></tr>
 <tr><td>VNTM van tự nhiên / van nhân tạo</td><td>2–6 tuần theo vi khuẩn / ≥ 6 tuần[[ESCIE23]]</td></tr>
 <tr><td>C. difficile</td><td>10 ngày[[IDSACDI21]]</td></tr></table>
 <div class="box key"><span class="lab">Đếm ngày từ đâu</span>Từ ngày đầu tiên dùng kháng sinh còn nhạy với vi khuẩn (không tính ngày dùng thuốc vi khuẩn kháng), hoặc từ ngày kiểm soát ổ nhiễm (mổ, dẫn lưu, rút catheter). Viêm nội tâm mạc: từ ngày cấy máu âm đầu tiên.</div>
-<div class="box note"><span class="lab">Procalcitonin</span>Hỗ trợ quyết định ngừng kháng sinh ở viêm phổi, nhiễm khuẩn huyết khi giảm ≥ 80% so với đỉnh hoặc &lt; 0,5 ng/mL, kết hợp lâm sàng[[SSC26]]. Không dùng để quyết định bắt đầu kháng sinh. Procalcitonin tăng không do nhiễm khuẩn sau phẫu thuật tim, sốc tim, ngừng tuần hoàn.</div>
+<div class="box note"><span class="lab">Procalcitonin</span>Hỗ trợ quyết định ngừng kháng sinh ở viêm phổi, nhiễm khuẩn huyết khi giảm ≥ 80% so với đỉnh hoặc &lt; 0,5 ng/mL, kết hợp lâm sàng. SSC 2026 gợi ý cách này (có điều kiện) nhưng không nêu mốc số[[SSC26]]. Không dùng để quyết định bắt đầu kháng sinh. Procalcitonin tăng không do nhiễm khuẩn sau phẫu thuật tim, sốc tim, ngừng tuần hoàn.</div>
 ''')
 
 page('A', 'a-uong', 'Xuống thang & chuyển đường uống', '''
@@ -138,14 +138,15 @@ page('A', 'a-uong', 'Xuống thang & chuyển đường uống', '''
 <tr><th style="width:42%">Sinh khả dụng uống cao (≥ 80%)</th><th>Ghi chú</th></tr>
 <tr><td>Levofloxacin, moxifloxacin, ciprofloxacin</td><td>Uống cách xa canxi, sắt, magnesi, nhôm ≥ 2 giờ</td></tr>
 <tr><td>Linezolid, TMP-SMX, doxycycline</td><td>Liều uống = liều TM</td></tr>
-<tr><td>Metronidazole, clindamycin, rifampicin</td><td>Liều uống = liều TM</td></tr>
+<tr><td>Metronidazole, rifampicin</td><td>Liều uống = liều TM</td></tr>
+<tr><td>Clindamycin</td><td>Uống 300–450 mg mỗi 6 giờ (tối đa 1,8 g/ngày). <b>Không</b> lấy liều TM 600–900 mg mỗi 8 giờ[[IDSASSTI14]]</td></tr>
 <tr><td colspan="2"><b>Beta-lactam uống</b> (amoxicillin-clavulanate, cefuroxime, cefixime) có sinh khả dụng thấp hơn: dùng khi ổ nhiễm đã kiểm soát, liều cao.</td></tr></table>
 <h3>Xuống thang sau kết quả cấy</h3>
 <ul><li>Ngừng phủ MRSA khi cấy và PCR mũi họng MRSA âm (viêm phổi).</li>
 <li>Ngừng thuốc Gram âm thứ hai khi có kháng sinh đồ.</li>
 <li>Chuyển sang phổ hẹp nhất còn nhạy: MSSA → cefazolin/oxacillin; liên cầu → penicillin, ceftriaxone; E. coli nhạy → ceftriaxone, cefuroxime.</li>
 <li>Carbapenem chỉ giữ khi vi khuẩn sinh ESBL hoặc kháng thuốc khác.</li></ul>
-<div class="box key"><span class="lab">Viêm nội tâm mạc: điều trị uống từng phần</span>POET: bệnh nhân VNTM tim trái do liên cầu, E. faecalis, S. aureus, tụ cầu coagulase âm, ổn định sau ≥ 10 ngày TM, chuyển phối hợp 2 thuốc uống không kém điều trị TM hoàn toàn[[POET19]]; ESC 2023 khuyến cáo nhóm I[[ESCIE23]].</div>
+<div class="box key"><span class="lab">Viêm nội tâm mạc: điều trị uống từng phần</span>POET: bệnh nhân VNTM tim trái do liên cầu, E. faecalis, S. aureus, tụ cầu coagulase âm, ổn định sau ≥ 10 ngày TM, chuyển phối hợp 2 thuốc uống không kém điều trị TM hoàn toàn[[POET19]]; ESC 2023: nên cân nhắc, nhóm IIa mức A. Siêu âm qua thực quản trước khi chuyển sang uống là khuyến cáo riêng, nhóm I[[ESCIE23]].</div>
 ''')
 
 # =============================== C (trang viết tay) ===============================
@@ -168,19 +169,19 @@ page('C', 'c-tong-quan', 'Nhiễm khuẩn liên quan can thiệp tim mạch: t�
 
 page('C', 'c-ie-dich', 'Viêm nội tâm mạc: kháng sinh đích theo vi khuẩn', '''
 <table class="t">
-<tr><th style="width:22%">Vi khuẩn</th><th>Phác đồ (người lớn, thận bình thường)[[ESCIE23,AHAIE26]]</th><th style="width:17%">Thời gian</th></tr>
+<tr><th style="width:21%">Vi khuẩn</th><th>Phác đồ (người lớn, thận bình thường)[[ESCIE23,AHAIE26]]</th><th style="width:22%">Thời gian</th></tr>
 <tr><td>Liên cầu nhạy penicillin</td><td>Penicillin G 12–18 triệu đơn vị/ngày chia 4–6, hoặc amoxicillin 100–200 mg/kg/ngày chia 4–6, hoặc ceftriaxone 2 g/ngày. Van nhân tạo (AHA): penicillin G 24 triệu đơn vị/ngày</td><td>4 tuần (van nhân tạo 6 tuần)</td></tr>
-<tr><td>Liên cầu nhạy trung gian</td><td>Ceftriaxone 2 g/ngày đơn trị khi ceftriaxone MIC ≤ 0,5 mg/L (AHA 2026)</td><td>4 tuần (van nhân tạo 6 tuần)</td></tr>
+<tr><td>Liên cầu nhạy trung gian</td><td>Ceftriaxone 2 g/ngày đơn trị khi ceftriaxone MIC ≤ 0,5 mg/L (AHA 2026); ESC: + gentamicin 2 tuần đầu</td><td>4 tuần (van nhân tạo 6 tuần)</td></tr>
+<tr><td>Liên cầu kháng penicillin (MIC ≥ 4)</td><td>Ceftriaxone 2 g/ngày + gentamicin 3 mg/kg/ngày 2 tuần đầu, hoặc vancomycin 30 mg/kg/ngày (AHA 2026)</td><td>4 tuần (van nhân tạo 6 tuần)</td></tr>
 <tr><td>MSSA, van tự nhiên</td><td>(Flu)cloxacillin/oxacillin 12 g/ngày chia 4–6, hoặc cefazolin 6 g/ngày chia 3</td><td>ESC 4–6 tuần; AHA 6 tuần</td></tr>
-<tr><td>MRSA, van tự nhiên</td><td>Vancomycin theo AUC, hoặc daptomycin 10 mg/kg/ngày</td><td>ESC 4–6 tuần; AHA 6 tuần</td></tr>
+<tr><td>MRSA, van tự nhiên</td><td>Vancomycin theo AUC, hoặc daptomycin 10 mg/kg/ngày (AHA 8–12)</td><td>ESC 4–6 tuần; AHA 6 tuần</td></tr>
 <tr><td>Tụ cầu, van nhân tạo</td><td>Thuốc nền như trên + rifampicin 900 mg/ngày chia 3 (hội chẩn: AHA 2026 chưa thống nhất). <b>Không thêm gentamicin</b>: AHA 2026 cho là hại hơn lợi; ESC 2023 còn ghi 3 mg/kg/ngày × 2 tuần</td><td>≥ 6 tuần</td></tr>
-<tr><td>E. faecalis nhạy ampicillin</td><td>Ampicillin 200 mg/kg/ngày (12 g) chia 4–6 + ceftriaxone 4 g/ngày chia 2 (ưu tiên, không độc thận), hoặc ampicillin + gentamicin 3 mg/kg/ngày</td><td>6 tuần</td></tr>
+<tr><td>E. faecalis nhạy ampicillin</td><td>Ampicillin 200 mg/kg/ngày (12 g) chia 4–6 + ceftriaxone 4 g/ngày chia 2 (ưu tiên, không độc thận), hoặc ampicillin + gentamicin 3 mg/kg/ngày <b>chỉ 2 tuần đầu</b> (kháng mức cao: bỏ)</td><td>6 tuần</td></tr>
 <tr><td>HACEK</td><td>Ceftriaxone 2 g/ngày</td><td>4 tuần (van nhân tạo 6 tuần)</td></tr></table>
 <div class="box key"><span class="lab">Ở bệnh nhân lọc máu, bệnh thận mạn</span><ul>
 <li>Ưu tiên phác đồ không aminoglycoside (ampicillin + ceftriaxone cho Enterococcus; cefazolin cho MSSA).</li>
 <li>Cefazolin cho MSSA ở bệnh nhân lọc máu: liều sau mỗi lần lọc (bảng {{bang-hd-1}}), thuận tiện và hiệu quả hơn vancomycin.</li>
-<li>Daptomycin: mỗi 48 giờ, cho sau lọc; theo dõi CK.</li>
-<li>Penicillin G muối kali: 1 triệu đơn vị chứa khoảng 1,7 mEq K⁺, chú ý tăng kali.</li></ul></div>
+<li>Daptomycin: mỗi 48 giờ, cho sau lọc; theo dõi CK. Penicillin G muối kali: khoảng 1,7 mEq K⁺ mỗi triệu đơn vị.</li></ul></div>
 <div class="box warn"><span class="lab">Hội chẩn phẫu thuật</span>Áp xe quanh vòng van, block nhĩ thất mới, suy tim do hở van, cấy máu dương kéo dài, nấm, vi khuẩn đa kháng, S. aureus trên van nhân tạo: hội chẩn sớm. <b>Sau mổ</b>: trừ số ngày đã điều trị trước mổ, nhưng còn tối thiểu 14 ngày sau mổ; cấy van dương không phải tính lại từ đầu[[AHAIE26]]. <b>E. faecalis, S. gallolyticus</b>: nên nội soi đại tràng tìm u.</div>
 ''')
 
@@ -284,7 +285,7 @@ page('E', 'cong-cu', 'Công cụ tính lộ trình kháng sinh', '''
 <li>Liều từng thuốc theo mức CrCl hoặc lọc máu; số mg cụ thể cho vancomycin, gentamicin, amikacin, daptomycin, teicoplanin, colistin, polymyxin B.</li>
 <li>Tương tác với thuốc tim mạch, lịch theo dõi nồng độ và xét nghiệm, thời gian điều trị.</li></ul></div>
 <h3>Ví dụ (tính tay để đối chiếu)</h3>
-<p class="small">Nữ 75 tuổi, 50 kg, cao 155 cm, creatinin 150 µmol/L (1,70 mg/dL), viêm phổi bệnh viện, nguy cơ MRSA. IBW = 45,5 + 0,91 × 2,6 = 47,9 kg; 50 kg ≤ 120% IBW nên dùng IBW. CrCl = 65 × 47,9 ÷ (72 × 1,70) × 0,85 ≈ 21,6 mL/phút; eGFR ≈ 31. Kết quả: piperacillin-tazobactam 3,375 g mỗi 6 giờ + vancomycin nạp 1.250 mg, duy trì 750 mg mỗi 24 giờ, chỉnh theo AUC.</p>
+<p class="small">Nữ 75 tuổi, 50 kg, cao 155 cm, creatinin 150 µmol/L (1,70 mg/dL), viêm phổi bệnh viện, nguy cơ MRSA. IBW = 45,5 + 0,91 × 2,6 = 47,9 kg; 50 kg ≤ 120% IBW nên dùng IBW. CrCl = 65 × 47,9 ÷ (72 × 1,70) × 0,85 ≈ 21,6 mL/phút; eGFR ≈ 31. Kết quả: piperacillin-tazobactam 3,375 g mỗi 6 giờ + vancomycin nạp 1.250 mg, duy trì __VD69__ (cùng cách tính với công cụ vancomycin, {{vanco-1}}), chỉnh theo AUC.</p>
 <div class="box warn"><span class="lab">Giới hạn</span>Không dùng cho trẻ em, thai kỳ, PD, CRRT, ECMO, xơ gan nặng, tổn thương thận cấp đang diễn tiến (chỉ cảnh báo). Kết quả là gợi ý ban đầu: đối chiếu kháng sinh đồ, phác đồ bệnh viện và đánh giá lại sau 48–72 giờ.</div>
 ''')
 
@@ -305,7 +306,7 @@ page('E', 'vanco-2', 'Vancomycin (2): pha & truyền', '''
 <tr><td style="width:30%"><b>Hoàn nguyên</b></td><td>Lọ 500 mg + 10 mL nước cất pha tiêm; lọ 1 g + 20 mL (50 mg/mL). Lắc đến tan hoàn toàn.</td></tr>
 <tr><td><b>Dung môi pha loãng</b></td><td>NaCl 0,9% hoặc glucose 5%.</td></tr>
 <tr><td><b>Nồng độ tối đa</b></td><td>Đường ngoại vi ≤ 5 mg/mL. Đường trung tâm, bệnh nhân hạn chế dịch (suy tim, lọc máu) đến 10 mg/mL (tăng nguy cơ viêm tĩnh mạch và phản ứng truyền)[[LABEL]].</td></tr>
-<tr><td><b>Tốc độ</b></td><td>≤ 10 mg/phút: tối thiểu 60 phút mỗi 1 g (1,5 g ≥ 90 phút; 2 g ≥ 120 phút).</td></tr>
+<tr><td><b>Tốc độ</b></td><td>≤ 10 mg/phút và không dưới 60 phút: 1 g ≈ 100 phút; 1,5 g 150 phút; 2 g 200 phút[[LABEL]]. Bảng dưới làm tròn lên mỗi 15 phút.</td></tr>
 <tr><td><b>Ổn định</b></td><td>Theo tờ hướng dẫn chế phẩm tại bệnh viện; thông thường dùng trong 24 giờ sau pha <span class="ck">ĐỐI CHIẾU</span>.</td></tr></table>
 __VANCO_PHA__
 <div class="box warn"><span class="lab">Phản ứng truyền (trước gọi là “hội chứng người đỏ”)</span>Đỏ bừng mặt cổ thân trên, ngứa, có thể tụt huyết áp, do truyền nhanh gây giải phóng histamin, không phải dị ứng. Xử trí: ngừng truyền, kháng histamin H1, truyền lại chậm hơn (≥ 2 giờ mỗi 1 g); lần sau dùng kháng histamin trước truyền. Phân biệt với phản vệ thật (khó thở, phù thanh quản, mày đay toàn thân).</div>
@@ -380,7 +381,7 @@ page('C', 'ie-theo-doi', 'Viêm nội tâm mạc: cấp, bán cấp, hình ảnh
 <li><b>CT tim</b>: áp xe, giả phình quanh van. <b>PET-CT FDG</b>: nghi VNTM van nhân tạo, thiết bị khi siêu âm chưa kết luận. CT/MRI não khi có dấu thần kinh.</li></ul></div>
 <div class="box warn"><span class="lab">Biến chứng cần tìm mỗi ngày</span><ul>
 <li><b>Áp xe vòng van</b> (nhất là van động mạch chủ, van nhân tạo): PR dài ra, block nhĩ thất mới, block nhánh mới. ECG mỗi ngày trong tuần đầu; có rối loạn dẫn truyền mới: siêu âm qua thực quản ngay.</li>
-<li><b>Sùi</b> &gt; 10 mm kèm tắc mạch, hoặc ≥ 10 mm trên van tự nhiên kèm hở/hẹp nặng: hội chẩn phẫu thuật sớm ({{ie-tu-nhien}}).</li>
+<li><b>Sùi</b> ≥ 10 mm còn sau ≥ 1 lần tắc mạch, hoặc kèm chỉ định mổ khác: mổ trong 3–5 ngày <span class="cls">ESC I</span>; ≥ 10 mm đơn thuần, nguy cơ mổ thấp: có thể cân nhắc <span class="cls">ESC IIb</span> ({{ie-tu-nhien}}).</li>
 <li><b>Suy tim</b> do hở van cấp: phẫu thuật cấp cứu (&lt; 24 giờ) nếu phù phổi, sốc tim.</li>
 <li><b>Nhiễm khuẩn không kiểm soát</b>: sốt, cấy máu dương sau 7 ngày kháng sinh phù hợp, áp xe lan rộng.</li>
 <li><b>Tắc mạch não</b>: nhiều nhất trong 2 tuần đầu; không dùng tiêu sợi huyết.</li></ul></div>
@@ -434,7 +435,7 @@ page('B', 'nam-2', 'Kháng nấm: liều theo thận & tương tác thuốc tim 
 <tr><td>Warfarin</td><td>Fluconazole ức chế CYP2C9: INR tăng rõ, thường phải giảm liều; kiểm INR sau 3–5 ngày.</td></tr>
 <tr><td>Clopidogrel</td><td>Fluconazole, voriconazole ức chế CYP2C19: giảm hoạt hóa. Vừa đặt stent: ưu tiên echinocandin.</td></tr>
 <tr><td>Ticagrelor</td><td>Voriconazole, itraconazole, posaconazole: chống chỉ định. Fluconazole: tăng nồng độ, theo dõi chảy máu.</td></tr>
-<tr><td>DOAC</td><td>Itraconazole, voriconazole, posaconazole: tránh với rivaroxaban, apixaban. Fluconazole: thận trọng.</td></tr>
+<tr><td>DOAC</td><td>Itraconazole, voriconazole, posaconazole: tránh với rivaroxaban, apixaban, dabigatran. Fluconazole: thận trọng.</td></tr>
 <tr><td>Statin</td><td>Simvastatin, atorvastatin tăng mạnh (tiêu cơ vân): tạm ngừng hoặc đổi rosuvastatin, pravastatin.</td></tr>
 <tr><td>Amiodarone, thuốc kéo dài QT</td><td>Cộng dồn kéo dài QT: ECG, K⁺, Mg²⁺; cân nhắc echinocandin.</td></tr>
 <tr><td>Digoxin, chẹn kênh canxi</td><td>Itraconazole tăng digoxin; azole tăng nồng độ amlodipine, nifedipine (phù, tụt huyết áp).</td></tr></table>
@@ -445,6 +446,7 @@ page('B', 'virus-1', 'Kháng virus: cúm, herpes & zona', '''
 <div class="box key"><span class="lab">Cúm[[IDSAFLU18]]</span><ul>
 <li><b>Ai cần thuốc</b>: mọi bệnh nhân nằm viện (bất kể số ngày khởi phát), người có bệnh tim mạch, ≥ 65 tuổi, bệnh thận mạn, suy giảm miễn dịch. Bắt đầu càng sớm càng tốt, không chờ xét nghiệm khi nghi ngờ cao.</li>
 <li><b>Oseltamivir</b> 75 mg uống mỗi 12 giờ × 5 ngày. CrCl 31–60: 30 mg mỗi 12 giờ; 11–30: 30 mg mỗi 24 giờ; lọc máu chu kỳ: 30 mg sau mỗi buổi lọc[[LABEL]].</li>
+<li><b>Cúm nguy kịch</b> (thở máy, vận mạch): REMAP-CAP 12/2026 (442 người) không thấy lợi ích; tử vong 90 ngày 20% (5 ngày) và 19% (10 ngày) so với 14% khi không dùng, xác suất gây hại 98%[[REMAPFLU26]]. IDSA 2018 vẫn khuyên dùng cho người nằm viện: hội chẩn khi quyết định.</li>
 <li>Viêm phổi nặng sau cúm: nghĩ đến bội nhiễm S. aureus (kể cả MRSA), phế cầu, liên cầu nhóm A.</li>
 <li>Cúm làm tăng nguy cơ nhồi máu cơ tim trong tuần đầu; tiêm vắc-xin cúm hằng năm cho bệnh nhân tim mạch.</li></ul></div>
 <table class="t">
@@ -466,7 +468,7 @@ page('B', 'virus-2', 'Kháng virus: COVID-19 & thuốc tim mạch', '''
 <tr><th style="width:28%">Thuốc tim mạch</th><th>Với nirmatrelvir/ritonavir (ức chế mạnh CYP3A4, P-gp)</th></tr>
 <tr><td>Ticagrelor</td><td>Không dùng cùng (tăng nồng độ, chảy máu).</td></tr>
 <tr><td>Clopidogrel</td><td>Giảm hoạt hóa: tránh ở bệnh nhân vừa đặt stent.</td></tr>
-<tr><td>Rivaroxaban, apixaban</td><td>Tăng nồng độ: tránh, hoặc tạm chuyển heparin trọng lượng phân tử thấp.</td></tr>
+<tr><td>Rivaroxaban, apixaban, dabigatran</td><td>Tăng nồng độ: tránh, hoặc tạm chuyển heparin trọng lượng phân tử thấp.</td></tr>
 <tr><td>Statin</td><td>Simvastatin, lovastatin: ngừng từ 12 giờ trước đến 5 ngày sau. Atorvastatin, rosuvastatin: tạm ngừng hoặc giảm liều.</td></tr>
 <tr><td>Thuốc chống loạn nhịp</td><td>Chống chỉ định amiodarone, dronedarone, flecainide, propafenone, quinidine, ranolazine.</td></tr>
 <tr><td>Eplerenone</td><td>Chống chỉ định (tăng kali).</td></tr>
@@ -479,16 +481,17 @@ page('C', 'sab', 'Khuẩn huyết S. aureus: bộ việc bắt buộc', '''
 <div class="box warn"><span class="lab">Một bộ cấy máu mọc S. aureus là nhiễm khuẩn thật</span>Không coi là nhiễm bẩn. Tử vong 20–30%; VNTM gặp ở 14–28% khi làm siêu âm qua thực quản[[HOLLAND14]].</div>
 <div class="ckl"><ul>
 <li><b>Hội chẩn truyền nhiễm</b> (hoặc dược lâm sàng) trong 24–48 giờ.</li>
-<li><b>Cấy máu lại</b> 2 bộ mỗi 24–48 giờ đến khi âm. Ngày âm đầu tiên là ngày 1 của liệu trình.</li>
-<li><b>Siêu âm tim cho mọi bệnh nhân</b>. Qua thực quản khi có: thiết bị trong tim (máy tạo nhịp, ICD, van nhân tạo, TAVI), lọc máu, cấy máu còn dương sau 72–96 giờ, mắc ở cộng đồng, ổ di bệnh, dấu hiệu VNTM. Thiếu hết các yếu tố này: siêu âm qua thành ngực có thể đủ[[HOLLAND14,ESCIE23]].</li>
+<li><b>Cấy máu lại</b> ít nhất 2 bộ ở giờ thứ 48, sau đó 1–2 bộ mỗi 24–48 giờ đến khi âm[[SAB26]]. Ngày âm đầu tiên là ngày 1 của liệu trình.</li>
+<li><b>Siêu âm tim cho mọi bệnh nhân</b>. Qua thực quản khi có: thiết bị trong tim (máy tạo nhịp, ICD, van nhân tạo, TAVI), bệnh van, tiền sử VNTM, lọc máu, cấy máu còn dương từ giờ thứ 48, mắc ở cộng đồng, tiêm chích, tắc mạch, nhiều ổ, dấu hiệu VNTM. Thiếu hết các yếu tố này: siêu âm qua thành ngực có thể đủ[[HOLLAND14,ESCIE23,SAB26]].</li>
 <li><b>Kiểm soát ổ</b>: rút catheter tĩnh mạch trung tâm, catheter lọc máu tạm, đường truyền ngoại vi viêm; dẫn lưu áp xe; khám vị trí chọc mạch, túi máy.</li>
-<li><b>Có máy tạo nhịp, ICD</b>: siêu âm qua thực quản bắt buộc; nhiễm thiết bị hoặc khuẩn huyết dai dẳng: rút toàn bộ hệ thống ({{cied-day}})[[EHRA20]].</li>
+<li><b>Có máy tạo nhịp, ICD</b>: siêu âm qua thực quản bắt buộc; nhiễm thiết bị hoặc khuẩn huyết > 4 ngày: rút toàn bộ hệ thống ({{cied-day}})[[EHRA20,HRS26]].</li>
 <li><b>Thuốc đúng</b>: MSSA → cefazolin hoặc oxacillin (tốt hơn vancomycin); MRSA → vancomycin theo AUC ({{vanco-1}}) hoặc daptomycin. Không thêm gentamicin, không thêm rifampicin thường quy (trừ van nhân tạo).</li>
 <li><b>Tìm ổ di bệnh</b>: đau lưng (viêm đĩa đệm, áp xe ngoài màng cứng), khớp, phổi, lách, thận; khám đáy mắt khi nghi.</li></ul></div>
 <table class="t">
 <tr><th style="width:36%">Thời gian điều trị</th><th>Điều kiện[[IDSAMRSA11]]</th></tr>
-<tr><td><b>≥ 14 ngày</b> TM (không biến chứng)</td><td>Đủ cả 5: loại trừ VNTM; không có thiết bị, mảnh ghép; cấy máu lại âm trong 2–4 ngày; hết sốt trong 72 giờ; không ổ di bệnh. Đã rút catheter nguồn.</td></tr>
-<tr><td><b>4–6 tuần</b> (có biến chứng)</td><td>Thiếu một trong các điều kiện trên; VNTM, viêm xương tủy, mảnh ghép mạch máu: theo trang hội chứng tương ứng.</td></tr></table>
+<tr><td><b>≥ 14 ngày</b> TM (không biến chứng)</td><td>Nguy cơ thấp, đủ cả 5: loại trừ VNTM; không có thiết bị, mảnh ghép; cấy máu lại âm trong 2–4 ngày; hết sốt trong 72 giờ; không ổ di bệnh. Đã rút catheter nguồn.</td></tr>
+<tr><td><b>4–6 tuần</b> (có biến chứng)</td><td>Thiếu một trong các điều kiện trên (trừ nhóm ở dòng dưới); VNTM, viêm xương tủy, mảnh ghép mạch máu: theo trang hội chứng tương ứng.</td></tr>
+<tr><td><b>14 ngày</b>: nguy cơ cao, tìm kỹ không thấy ổ sâu, ổ di bệnh[[SAB26]]</td><td>Chỉ khi đủ cả 3: siêu âm <b>qua thực quản</b> âm; cấy máu đã âm trong 48 giờ; không có thiết bị trong tim, mảnh ghép. Thiếu một: <b>4–6 tuần</b>.</td></tr></table>
 <div class="box note"><span class="lab">Bệnh nhân lọc máu</span>Cefazolin 2 g sau mỗi buổi lọc (3 g trước khoảng nghỉ 72 giờ) cho MSSA, xếp lịch bằng công cụ {{d-lich}}. Catheter lọc máu có đường hầm: thường phải rút hoặc thay.</div>
 ''')
 
@@ -602,7 +605,7 @@ def _tn_rows():
     rows = ''
     for k, v in _K.VK.items():
         ds = [_K.KSD_THUOC[x]['ten'] for x in v['tn'] if x in _K.KSD_THUOC and x not in ('aztreonam', 'colistin', 'polymyxin-b')]
-        if v['gram'] == '+': ds = ['aztreonam, colistin'] + ds
+        if v['gram'] == '+': ds = ['Aztreonam', 'Colistin'] + ds
         rows += f'<tr><td>{v["ten"].split(" (")[0]}</td><td>{", ".join(ds) or "–"}</td></tr>'
     rows += '<tr><td>Thêm theo loài</td><td>Klebsiella: ampicillin. Proteus, Morganella, Providencia: colistin, tigecycline, nitrofurantoin. Serratia: colistin, nitrofurantoin.</td></tr>'
     return rows
@@ -618,6 +621,7 @@ def _o_rows():
     return r
 page('E', 'ksd-2', 'Kháng tự nhiên: phiếu ghi S cũng không dùng', '''
 <table class="t tt"><tr><th style="width:27%">Vi khuẩn</th><th>Kháng tự nhiên (không dùng dù phiếu ghi S)[[EUCASTPHE]]</th></tr>''' + _tn_rows() + '''</table>
+<p class="small">Tụ cầu với carbapenem, kể cả ertapenem: không phải kháng tự nhiên. Tính nhạy suy từ cefoxitin/oxacillin: MSSA nhạy, MRSA kháng[[EUCASTBP26]]; MSSA vẫn ưu tiên oxacillin, cefazolin.</p>
 ''')
 page('E', 'ksd-3', 'Thuốc không tới được ổ nhiễm', '''
 <table class="t tt"><tr><th style="width:24%">Thuốc</th><th style="width:36%">Ổ nhiễm</th><th>Lý do</th></tr>''' + _o_rows() + '''</table>

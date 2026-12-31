@@ -30,16 +30,16 @@
     if (!(i.can >= 25 && i.can <= 250)) loi.push('Cân nặng từ 25 đến 250 kg.');
     if (!(i.cao >= 120 && i.cao <= 220)) loi.push('Chiều cao từ 120 đến 220 cm.');
     if (i.trangThai !== 'hd') {
-      if (i.donVi === 'umol' && !(i.cr >= 20 && i.cr <= 2000)) loi.push('Creatinin µmol/L từ 20 đến 2000 (nếu nhập mg/dL, đổi đơn vị).');
-      if (i.donVi === 'mgdl' && !(i.cr >= 0.2 && i.cr <= 25)) loi.push('Creatinin mg/dL từ 0,2 đến 25.');
+      const e = KS.kiemCr(i.cr, i.donVi); if (e) loi.push(e);
     }
+    if (i.qtc !== '' && !(i.qtc >= 250 && i.qtc <= 800)) loi.push('QTc tính bằng ms, từ 250 đến 800 (0,44 giây thì gõ 440); không có thì để trống.');
     return loi;
   }
   let lastText = '';
   function tinh() {
     const i = doc();
     const loi = kiem(i), out = $('#t-out');
-    if (loi.length) { out.innerHTML = '<div class="wa"><b>Cần bổ sung:</b><ul>' + loi.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>'; return; }
+    if (loi.length) { lastText = ''; out.innerHTML = '<div class="wa"><b>Cần bổ sung:</b><ul>' + loi.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>'; return; }
     const r = KS.loTrinh(i), t = r.than;
     let h = '<div class="card"><h3>Chức năng thận và cân nặng</h3><div class="kv">';
     h += `<div><small>BMI</small><b>${f1(t.bmi)}</b><small>kg/m²</small></div><div><small>Cân nặng lý tưởng</small><b>${f1(t.ibw)} kg</b><small>diện tích da ${f1(t.bsa)} m²</small></div>`;
@@ -64,7 +64,7 @@
     }
     h += '</div>';
     if (r.hd) h += '<div class="card"><h3>Bệnh nhân lọc máu chu kỳ</h3><p style="margin:0 0 8px">Xếp giờ cho từng liều theo lịch chạy thận trong 7 ngày, kèm cách pha.</p><button class="gotool" id="t-lich" type="button">Lập lịch 7 ngày theo lịch lọc →</button></div>';
-    if (r.ra.some(x => /vancomycin/i.test(x.chon.ten))) h += '<div class="card"><h3>Có vancomycin trong phác đồ</h3><p style="margin:0 0 8px">Tính liều nạp, liều duy trì theo AUC, cách pha và lịch đo nồng độ cho bệnh nhân này.</p><button class="gotool" id="t-vanco" type="button">Tính chi tiết vancomycin →</button></div>';
+    if (r.ra.some(x => x.chon.id === 'vancomycin')) h += '<div class="card"><h3>Có vancomycin trong phác đồ</h3><p style="margin:0 0 8px">Tính liều nạp, liều duy trì theo AUC, cách pha và lịch đo nồng độ cho bệnh nhân này.</p><button class="gotool" id="t-vanco" type="button">Tính chi tiết vancomycin →</button></div>';
     if (r.hdGhi.length) h += '<div class="card"><h3>Lọc máu chu kỳ: thời điểm cho thuốc</h3><ul>' + r.hdGhi.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
     if (r.tuongTac.length) h += '<div class="card"><h3>Tương tác với thuốc tim mạch</h3>' + r.tuongTac.map(x => `<div class="wa"><b>${esc(x.thuoc)} × ${esc(x.timMach)}</b><br>${esc(x.msg)}</div>`).join('') + '</div>';
     if (r.tdp && r.tdp.length) h += '<div class="card"><h3>Tác dụng phụ cần theo dõi</h3>' + r.tdp.map(x => `<div class="rx them"><div class="n" style="font-size:16px">${esc(x.ten)}${x.tg ? ` <span class="m">· truyền ${esc(x.tg)}</span>` : ''}</div><div class="c">${refs(esc(x.tdp))}</div>${x.theo ? `<div class="m"><b>Theo dõi:</b> ${refs(esc(x.theo))}</div>` : ''}</div>`).join('') + '<p style="font-size:14px"><a href="#tdp-1">Bảng tác dụng phụ đầy đủ →</a></p></div>';
@@ -103,7 +103,7 @@
     if (e.target.closest('#t-vanco')) {
       const i = doc();
       location.hash = '#vanco-1';
-      setTimeout(() => window.dispatchEvent(new CustomEvent('vanco-prefill', { detail: { tuoi: i.tuoi, gioi: i.gioi, can: i.can, cao: i.cao, cr: i.cr, donVi: i.donVi, trangThai: i.trangThai, nang: !!(i.co && i.co.nang) } })), 50);
+      setTimeout(() => window.dispatchEvent(new CustomEvent('vanco-prefill', { detail: { tuoi: i.tuoi, gioi: i.gioi, can: i.can, cao: i.cao, cr: i.cr, donVi: i.donVi, trangThai: i.trangThai, nang: KS.VANCO.vNhiem(i.hoiChung, i.co && i.co.nang) === 'nang' } })), 50);
       return;
     }
     const b = e.target.closest('.gotool'); if (!b || !b.dataset.hc) return;

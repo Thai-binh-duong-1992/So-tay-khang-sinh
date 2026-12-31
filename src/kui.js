@@ -102,6 +102,13 @@
     const inp = { vk, loai: $('#k-loai').value, ket: { ...ket }, mic: { ...mic }, o: $('#k-o').value, nang: $('#k-nang').checked, diUng: $('#k-du').value,
       mrsa: /mrsa/i.test($('#k-loai').value), trangThai: hd ? 'hd' : 'thuong', gioi: root.querySelector('input[name=kgioi]:checked').value,
       tuoi: +$('#k-tuoi').value, can: +$('#k-can').value, cao: +$('#k-cao').value, cr: +$('#k-cr').value, donVi: $('#k-dv').value };
+    // Số đã gõ mà ngoài khoảng, sai đơn vị: báo, không ra liều
+    const loi = [], co1 = id => $(id).value.trim() !== '';
+    if (co1('#k-can') && !(inp.can >= 25 && inp.can <= 250)) loi.push('Cân nặng 25–250 kg.');
+    if (co1('#k-cao') && !(inp.cao >= 120 && inp.cao <= 220)) loi.push('Chiều cao 120–220 cm.');
+    if (!hd && co1('#k-tuoi') && !(inp.tuoi >= 18 && inp.tuoi <= 110)) loi.push('Tuổi 18–110.');
+    if (!hd && co1('#k-cr')) { const e = KS.kiemCr(inp.cr, inp.donVi); if (e) loi.push(e); }
+    if (loi.length) { text = ''; out.innerHTML = '<div class="card bad">' + loi.map(esc).join('<br>') + '</div>'; return; }
     if (!(inp.can > 0 && inp.cao > 0 && (hd || (inp.cr > 0 && inp.tuoi > 0)))) { delete inp.can; delete inp.cr; }
     let o; try { o = KS.ksd(inp); } catch (e) { out.innerHTML = '<div class="card bad">' + esc(e.message) + '</div>'; return; }
     const co = Object.entries({ mrsa: 'MRSA', mssa: 'MSSA', esbl: 'Nghi ESBL', cre: 'Kháng carbapenem', dtr: 'Pseudomonas khó điều trị', crab: 'CRAB', vre: 'VRE' }).filter(([k]) => o.co[k]).map(([, v]) => `<span class="tag">${v}</span>`).join(' ');
@@ -120,11 +127,15 @@
       ...(o.han.length ? ['Còn nhạy, không ưu tiên: ' + o.han.map(x => x.ten).join(', ')] : []), ...o.ghi.map(x => '* ' + x)].join('\n');
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // đổi đầu vào sau khi phân tích: xóa kết quả cũ
+  const xoaCu = () => { if ($('#k-out').innerHTML) $('#k-out').innerHTML = '<p class="hint">Đầu vào đã đổi. Bấm nút phân tích để tính lại.</p>'; text = ''; };
+  root.addEventListener('input', xoaCu);
+  $('#k-luoi').addEventListener('click', e => { if (e.target.closest('button')) xoaCu(); });
   $('#k-go').addEventListener('click', tinh);
   $('#k-cp').addEventListener('click', () => { if (text && navigator.clipboard) navigator.clipboard.writeText(text); });
   $('#k-xoa').addEventListener('click', () => {
     for (const o of [ket, mic, dong]) for (const k in o) delete o[k];
-    root.querySelectorAll('input[type=number]').forEach(x => x.value = ''); $('#k-txt').value = ''; $('#k-loai').value = ''; $('#k-vk').value = '';
+    root.querySelectorAll('input[type=number],input[data-so]').forEach(x => x.value = ''); $('#k-txt').value = ''; $('#k-loai').value = ''; $('#k-vk').value = '';
     $('#k-out').innerHTML = ''; $('#k-tt').textContent = ''; $('#k-xem').hidden = true; $('#k-xem').removeAttribute('src'); text = ''; veLuoi();
   });
   $('#k-hd').addEventListener('change', () => { $('#kw-cr').hidden = $('#k-hd').checked; });

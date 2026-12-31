@@ -18,7 +18,7 @@ SECS = c0.SECS
 SYNMAP = {s['id']: s for s in SYN}
 
 # ---------------- trang hội chứng sinh từ syn.py ----------------
-NHAN = {'nang':'nặng, sốc', 'mrsa':'nguy cơ MRSA', 'pseudo':'nguy cơ Pseudomonas/Gram âm kháng', 'esbl':'nguy cơ ESBL'}
+NHAN = {'nang':'nặng, sốc', 'mrsa':'nguy cơ MRSA', 'pseudo':'nguy cơ Pseudomonas/Gram âm kháng', 'esbl':'nguy cơ ESBL', 'cdi-nang':'thể nặng, không sốc', 'toicap':'thể tối cấp (sốc, liệt ruột, phình đại tràng nhiễm độc)'}
 def dk_txt(dk):
     out = []
     for k, v in dk.items():
@@ -109,8 +109,10 @@ VANCO_PHA = '<table class="t dose"><tr><th>Liều</th><th>Ngoại vi: thể tíc
 _lich = _node("console.log(JSON.stringify(KS.lichHD({gioi:'nam',can:60,cao:165,ngayLoc:[1,3,5],homNay:7,gioNay:21.5,gioLoc:7,dai:4,thuoc:['meropenem','vancomycin'],nang:true}).ngay.slice(0,4)))")
 LICH_VD = '<table class="t dose"><tr><th style="width:24%">Ngày</th><th style="width:12%">Giờ</th><th>Thuốc, liều</th></tr>' + ''.join(
     ''.join(f'<tr><td>{n["thu"] + (" · lọc " + n["loc"]["tu"] + "–" + n["loc"]["den"] if n["loc"] else "") if j == 0 else ""}</td><td>{e["gio"]}</td><td>{e["ten"]} {e["lieu"]}{" · " + e["ghi"] if e["ghi"] else ""}</td></tr>' for j, e in enumerate(n['ev'])) for n in _lich) + '</table>'
+# ví dụ trang công cụ: liều duy trì vancomycin lấy từ chính công cụ
+_vd = _node("const o=KS.loTrinh({hoiChung:'hap',trangThai:'ckd',gioi:'nu',tuoi:75,can:50,cao:155,cr:150,donVi:'umol',co:{mrsa:true}});console.log(JSON.stringify(o.ra[1].chon.lieu.split('sau đó ')[1]))")
 for _p in c0.P:
-    _p['html'] = _p['html'].replace('__LICH_VD__', LICH_VD)
+    _p['html'] = _p['html'].replace('__LICH_VD__', LICH_VD).replace('__VD69__', _vd)
 for _p in c0.P:
     _p['html'] = _p['html'].replace('__VANCO_BANG__', VANCO_BANG).replace('__VANCO_PHA__', VANCO_PHA)
 
@@ -172,6 +174,8 @@ for p in P:
             if k not in order: order.append(k)
 for k in REFS:
     if k not in order: print('Tài liệu không dùng:', k)
+CUOI = ['ATSCAP25', 'EUCASTBP26', 'SAB26', 'REMAPFLU26']  # tài liệu thêm sau: xếp cuối để không làm lệch số cũ
+order = [k for k in order if k not in CUOI] + [k for k in CUOI if k in order]
 RN = {k: i+1 for i, k in enumerate(order)}
 
 REFS_PER_PAGE = 15
@@ -243,8 +247,8 @@ def frame(num, sec, title, body, cls=''):
 def build_print():
     pages = []
     pages.append(f'''<section class="page cover" style="--c:#16324f">
-<div class="band" style="background:#0f3b3a">{PILL}<span class="chip"><img src="{LOGO}" alt="BVĐK Hồng Hưng"></span>
-<p class="org">Khoa Tim mạch Can thiệp · Bệnh viện Đa khoa Hồng Hưng</p>
+<div class="band" style="background:#0f3b3a">{PILL}<span class="chip"><img src="{LOGO}" alt="Viên thuốc và vi khuẩn"></span>
+<p class="org">BS. Thái Bình Dương</p>
 <h1>Sổ tay<br>sử dụng<br>kháng sinh</h1>
 <p class="lead">Phác đồ kinh nghiệm theo hội chứng · nhiễm khuẩn liên quan tim mạch can thiệp và mạch máu · chỉnh liều ở bệnh thận mạn chưa lọc máu và lọc máu chu kỳ · công cụ tính lộ trình trên bản web</p></div>
 <div class="cv2"><div class="tags">{''.join(f'<span style="--c:{COL[SECS[s][1]]}"><b>{s}</b>{SECS[s][0]}</span>' for s in 'ABCDE')}</div>
@@ -273,7 +277,7 @@ def build_print():
 <p class="small">Quét mã để mở sổ tay trên điện thoại: <b>công cụ tính lộ trình kháng sinh</b> theo cân nặng, chiều cao, giới, creatinin và vấn đề lâm sàng; tra cứu theo mục, tìm kiếm không dấu; đọc được khi mất mạng sau lần mở đầu. Bản PDF mới nhất tải ở trang chủ bản web.</p></div></div>
 <div class="box note"><span class="lab">Bản mới nhất</span>Bản web và bản PDF luôn cùng nội dung, cập nhật cùng lúc. Khi in, so phiên bản ở bìa với bản web.</div>
 <div class="box warn"><span class="lab">Công cụ hỗ trợ</span>Sổ tay và công cụ tính hỗ trợ quyết định, không thay thế đánh giá lâm sàng, kháng sinh đồ và phác đồ của bệnh viện. Chỗ ghi <span class="ck">ĐỐI CHIẾU</span> cần đối chiếu khoa Dược trước khi áp dụng.</div>
-<p class="small">Biên soạn: Khoa Tim mạch Can thiệp, Bệnh viện Đa khoa Hồng Hưng, Tây Ninh.</p>'''))
+<p class="small">Biên soạn: BS. Thái Bình Dương.</p>'''))
     src = f'<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>{TITLE}</title><style>{PCSS}</style></head><body>{"".join(pages)}</body></html>'
     (ROOT/'sotay.html').write_text(src)
     print('Trang PDF dự kiến:', TOTAL, '| tài liệu:', len(order))

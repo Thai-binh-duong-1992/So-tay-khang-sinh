@@ -38,6 +38,14 @@
     return out;
   }
 
+  // Creatinin ngoài khoảng của đơn vị đang chọn: trả câu báo, nơi gọi không được ra liều
+  function kiemCr(cr, donVi) {
+    const c = +cr;
+    if (!(c > 0)) return 'Nhập creatinin.';
+    if (donVi === 'mgdl') return c > 20 ? 'Kiểm lại đơn vị creatinin: ' + f1(c) + ' mg/dL là quá cao. Nếu kết quả là µmol/L thì đổi đơn vị (= ' + (c / 88.4).toFixed(2).replace('.', ',') + ' mg/dL).' : c < 0.2 ? 'Kiểm lại creatinin: nhận từ 0,2 đến 20 mg/dL.' : '';
+    return c < 20 ? 'Kiểm lại đơn vị creatinin: ' + f1(c) + ' µmol/L là quá thấp. Nếu kết quả là mg/dL thì đổi đơn vị (= ' + f0(c * 88.4) + ' µmol/L).' : c > 2000 ? 'Kiểm lại creatinin: nhận từ 20 đến 2000 µmol/L.' : '';
+  }
+
   // ---------- 2. Liều một thuốc ----------
   function mucCrcl(d, crcl) {
     for (const b of d.bac) if (crcl >= b[0]) return b;
@@ -49,7 +57,7 @@
   function chot(txt, nang) {
     if (!txt) return null;
     let s = String(txt), doi = false, lyDo = [];
-    s = s.replace(/(\d+(?:,\d+)?)–(\d+(?:,\d+)?)\s*(mg\/kg|mg|g|triệu đơn vị)(?!\p{L})/u, (m, a, b, u) => { doi = true; lyDo.push((nang ? b : a) + ' ' + u + ' (khoảng ' + a + '–' + b + ' ' + u + ')'); return (nang ? b : a) + ' ' + u; });
+    s = s.replace(/(\d+(?:,\d+)?)–(\d+(?:,\d+)?)\s*(mg\/kg|mg|g|triệu đơn vị)(?!\p{L}|\/L)/u, (m, a, b, u) => { doi = true; lyDo.push((nang ? b : a) + ' ' + u + ' (khoảng ' + a + '–' + b + ' ' + u + ')'); return (nang ? b : a) + ' ' + u; });
     s = s.replace(/mỗi (\d+)–(\d+) giờ/, (m, a, b) => { doi = true; lyDo.push('mỗi ' + (nang ? a : b) + ' giờ'); return 'mỗi ' + (nang ? a : b) + ' giờ'; });
     if (!doi) return null;
     return { lieu: s, ghi: (nang ? 'Chọn mức cao vì nhiễm khuẩn nặng' : 'Chọn mức thấp vì không nặng') + '; khoảng liều gốc: ' + txt.split(';')[0] };
@@ -60,16 +68,22 @@
     if (hd) { o.muc = 'Lọc máu chu kỳ'; o.lieu = d.hd; }
     else { const b = mucCrcl(d, t.crcl); o.muc = 'CrCl ' + b[1]; o.lieu = b[2]; o.bac = b; }
     if (d.tinh && CALC[d.tinh]) o.tinh = CALC[d.tinh](t, hd, o.bac);
+    // Vancomycin: dòng liều chính lấy từ công cụ AUC, không lấy khoảng liều chung của bảng
+    if (d.tinh === 'vanco' && t.can) {
+      const k = vancoAUC(t, hd), y = k.duyTri;
+      if (hd) o.lieu = 'Nạp ' + f0(k.nap) + ' mg, sau đó ' + f0(y.lo) + (y.hi > y.lo ? '–' + f0(y.hi) : '') + ' mg sau mỗi lần lọc; nồng độ trước lọc 15–20 mg/L';
+      else o.lieu = k.theoNongDo ? 'Nạp ' + f0(k.nap) + ' mg, sau đó theo nồng độ' : 'Nạp ' + f0(k.nap) + ' mg, sau đó ' + f0(k.phacDo.dose) + ' mg mỗi ' + k.phacDo.tau + ' giờ';
+    }
     return o;
   }
+  // Vancomycin ở công cụ lộ trình, kháng sinh đồ: gọi đúng hàm khởi đầu của công cụ AUC (mục 5) để hai nơi cho cùng liều
+  const vancoAUC = (t, hd) => VANCO.vKhoiDau({ can: t.can, crcl: t.crcl, trangThai: hd ? 'hd' : 'thuong', nhiem: t.nhiem || 'nang' });
   const CALC = {
-    vanco(t, hd, b) {
-      const w = t.can, nap = Math.min(3000, r(25 * w, 250));
-      if (hd) { const lo = Math.max(500, r(7.5 * w, 250)), hi = Math.min(1500, Math.ceil(10 * w / 250) * 250);
+    vanco(t, hd) {
+      const w = t.can, k = vancoAUC(t, hd), nap = k.nap;
+      if (hd) { const lo = k.duyTri.lo, hi = k.duyTri.hi;
         return `Cân nặng thực ${f0(w)} kg: nạp ${f0(nap)} mg; duy trì ${f0(lo)}${hi > lo ? '–' + f0(hi) : ''} mg sau mỗi lần lọc. Nồng độ trước lọc mục tiêu 15–20 mg/L.`; }
-      const m = Math.min(2000, r(15 * w, 250));
-      const kc = b[0] >= 90 ? 'mỗi 12 giờ (mỗi 8 giờ nếu bệnh nặng, người trẻ)' : b[0] >= 50 ? 'mỗi 12 giờ' : b[0] >= 20 ? 'mỗi 24 giờ' : null;
-      return `Cân nặng thực ${f0(w)} kg: nạp ${f0(nap)} mg (25 mg/kg, tối đa 3 g)` + (kc ? `; duy trì ${f0(m)} mg ${kc}.` : '; không cho liều duy trì cố định, đo nồng độ sau 24 giờ và nhắc lại khi < 15–20 mg/L.') + ' Chỉnh theo AUC 400–600 (Bayes) hoặc nồng độ đáy.';
+      return `Cân nặng thực ${f0(w)} kg: nạp ${f0(nap)} mg (${k.napMgkg} mg/kg, tối đa 3 g)` + (k.theoNongDo ? '; không cho liều duy trì cố định, đo nồng độ sau 24 giờ và nhắc lại khi < 15–20 mg/L.' : `; duy trì ${f0(k.phacDo.dose)} mg mỗi ${k.phacDo.tau} giờ, AUC dự đoán ≈ ${f0(k.phacDo.auc)} (cùng cách tính với công cụ vancomycin).`) + ' Chỉnh theo AUC đích 400–600 hoặc nồng độ đo được.';
     },
     genta(t, hd, b) {
       const w = t.wam;
@@ -141,7 +155,9 @@
     if (!s) throw new Error('Không có hội chứng ' + inp.hoiChung);
     const hd = inp.trangThai === 'hd';
     const t = than(inp); t.can = +inp.can;
-    const ctx = { t, hd, diUng: inp.diUng || 'khong', co: inp.co || {}, qtc: +inp.qtc || 0 };
+    const ctx = { t, hd, diUng: inp.diUng || 'khong', co: Object.assign({}, inp.co), qtc: +inp.qtc || 0 };
+    if (s.id === 'cdi' && ctx.co.nang) ctx.co.toicap = true; // cờ “sốc, hồi sức” chung = C. difficile thể tối cấp
+    t.nhiem = VANCO.vNhiem(s.id, ctx.co.nang);
     ctx.nang = !!ctx.co.nang || LUON_NANG.includes(s.id);
     let items = s.base, nguon = 'Phác đồ chuẩn';
     for (const [dk, alt] of s.bien) if (khop(dk, ctx, [])) { items = alt; nguon = 'Theo yếu tố nguy cơ: ' + Object.keys(dk).map(k => D.CO[k] ? D.CO[k].split(' (')[0] : k).join(' + '); break; }
@@ -151,6 +167,8 @@
       const loai = [], ok = [];
       for (const id of ds) { const ly = biLoai(id, ctx); ly ? loai.push({ id, ten: D.DRUGS[id].ten, ly }) : ok.push(id); }
       if (!ok.length) { canhBao.push(`Không còn thuốc phù hợp cho vai trò “${vai}” (đã loại: ${loai.map(x => x.ten + ' – ' + x.ly).join('; ')}). Hội chẩn dược lâm sàng hoặc truyền nhiễm.`); return; }
+      // thuốc chỉ dùng khi đã biết còn nhạy (s.nhay): chưa có kháng sinh đồ thì nhường thuốc sau, vẫn liệt kê ở mục thay thế
+      if (nguon !== 'Phác đồ chuẩn' && (s.nhay || []).includes(ok[0]) && ok.length > 1) ok.push(ok.shift());
       if (daChon.includes(ok[0])) return;
       daChon.push(ok[0]);
       const c = lieu(ok[0], t, hd); c.chot = chot(c.lieu, ctx.nang);
@@ -206,7 +224,8 @@
     const cl = clMl * 0.06, vd = vdkg * can, ke = cl / vd;
     return { cl, vd, vdkg, ke, thalf: Math.LN2 / ke };
   }
-  const tTruyen = dose => Math.max(1, dose / 1000); // ≥ 60 phút mỗi 1 g
+  const phutTruyen = dose => Math.max(60, Math.ceil(dose / 10 / 15) * 15); // ≤ 10 mg/phút, không dưới 60 phút, làm tròn lên 15 phút
+  const tTruyen = dose => phutTruyen(dose) / 60;
   function vSS(dose, tau, ke, vd) { // nồng độ đỉnh (cuối truyền) và đáy ở trạng thái ổn định
     const ti = tTruyen(dose), k0 = dose / ti;
     const cmax = k0 / (ke * vd) * (1 - Math.exp(-ke * ti)) / (1 - Math.exp(-ke * tau));
@@ -217,8 +236,10 @@
     nang: { ten: 'Nặng: khuẩn huyết, VNTM, viêm phổi, viêm xương tủy, nhiễm khuẩn thần kinh trung ương, sốc', nap: 25, auc: [400, 600] },
     vua: { ten: 'Không nặng: da mô mềm, nhiễm khuẩn khác ổn định', nap: 20, auc: [400, 600] },
   };
+  // Chỉ nhiễm khuẩn da mô mềm không nặng mới nạp 20 mg/kg; các hội chứng còn lại nạp 25 mg/kg
+  const vNhiem = (hoiChung, nang) => !nang && ['da-khong-mu', 'da-mu'].includes(hoiChung) ? 'vua' : 'nang';
   function vKhoiDau(i) {
-    const can = +i.can, hd = i.trangThai === 'hd', ci = i.cachTruyen === 'lientuc';
+    const can = +i.can, hd = i.trangThai === 'hd', ci = !hd && i.cachTruyen === 'lientuc';
     const loai = NHIEM[i.nhiem] || NHIEM.nang;
     const crcl = hd ? 5 : +i.crcl;
     const p = vPop(crcl, can);
@@ -251,6 +272,7 @@
     }
     ds.sort((a, b) => a.diem - b.diem);
     o.phacDo = ds[0] || null; o.khac = ds.slice(1, 3);
+    o.theoNongDo = crcl < 20 || !o.phacDo;
     if (crcl < 20) o.canhBao.push('CrCl < 20 mL/phút không lọc máu: dùng liều nạp, đo nồng độ sau 24 giờ, chỉ nhắc liều khi nồng độ < 15–20 mg/L (liều theo nồng độ). Phác đồ dự đoán bên dưới chỉ để tham khảo.');
     if (!o.phacDo) o.canhBao.push('Không tìm được phác đồ ngắt quãng hợp lý theo mô hình quần thể: liều theo nồng độ, hội chẩn dược lâm sàng.');
     const ssh = o.ssGio, tau = o.phacDo ? o.phacDo.tau : 24;
@@ -265,13 +287,23 @@
     const tui = [100, 250, 500];
     const can = dose / max;
     const the = tui.find(v => v >= can) || Math.ceil(can / 50) * 50;
-    const phut = Math.max(60, Math.ceil(dose / 10 / 15) * 15); // ≤ 10 mg/phút
+    const phut = phutTruyen(dose);
     return { lo500: Math.ceil(dose / 500), lo1g: Math.ceil(dose / 1000), the, nongDo: dose / the, phut, mlGio: the / (phut / 60) };
   }
+  // Thiếu hoặc sai một số quyết định thì trả câu báo; không để NaN đi tới kết luận "trong đích"
+  function vThieu(ds) { // [tên, giá trị, thấp nhất, cao nhất, đơn vị]
+    const so = x => x === '' || x == null ? NaN : +x;
+    const thieu = ds.filter(x => !Number.isFinite(so(x[1]))).map(x => x[0]);
+    if (thieu.length) return 'Chưa đủ dữ kiện, chưa kết luận. Cần nhập: ' + thieu.join(', ') + '.';
+    const sai = ds.filter(x => so(x[1]) < x[2] || so(x[1]) > x[3]).map(x => x[0] + ' ' + so(x[1]).toLocaleString('vi-VN') + ' ' + x[4] + ' (nhận ' + x[2].toLocaleString('vi-VN') + '–' + x[3].toLocaleString('vi-VN') + ')');
+    return sai.length ? 'Kiểm lại số và đơn vị, chưa kết luận: ' + sai.join('; ') + '.' : '';
+  }
   function vHaiMau(i) { // i: dose, tau, c1, t1, c2, t2 (giờ tính từ lúc BẮT ĐẦU truyền), muc
+    const th = vThieu([['liều đang dùng', i.dose, 250, 4000, 'mg'], ['khoảng cách liều', i.tau, 6, 96, 'giờ'], ['nồng độ 1 (đỉnh)', i.c1, 1, 150, 'mg/L'], ['giờ lấy mẫu 1', i.t1, 0, 96, 'giờ'], ['nồng độ 2 (đáy)', i.c2, 0.5, 100, 'mg/L'], ['giờ lấy mẫu 2', i.t2, 0, 96, 'giờ']]);
+    if (th) return { loi: th };
     const dose = +i.dose, tau = +i.tau, ti = tTruyen(dose);
     const c1 = +i.c1, c2 = +i.c2, t1 = +i.t1, t2 = +i.t2;
-    if (!(c1 > c2 && t2 > t1 && t1 >= ti)) return { loi: 'Cần đỉnh > đáy, giờ lấy đỉnh sau khi truyền xong, giờ lấy đáy sau giờ lấy đỉnh.' };
+    if (!(c1 > c2 && t2 > t1 && t1 >= ti)) return { loi: 'Cần đỉnh > đáy, giờ lấy đỉnh sau khi truyền xong (công cụ tính truyền ≤ 10 mg/phút: liều này ' + phutTruyen(dose) + ' phút), giờ lấy đáy sau giờ lấy đỉnh.' };
     const ke = Math.log(c1 / c2) / (t2 - t1);
     const cmax = c1 * Math.exp(ke * (t1 - ti)), cmin = c2 * Math.exp(-ke * (tau - t2));
     const aucTau = ti * (cmax + cmin) / 2 + (cmax - cmin) / ke;
@@ -280,6 +312,8 @@
     return Object.assign({ ke, thalf: Math.LN2 / ke, cmax, cmin, auc, cl, vd }, deXuat(cl, ke, vd, +i.muc || 500, auc));
   }
   function vMotMau(i) { // chỉ có đáy ở trạng thái ổn định + Vd quần thể
+    const th = vThieu([['liều đang dùng', i.dose, 250, 4000, 'mg'], ['khoảng cách liều', i.tau, 6, 96, 'giờ'], ['nồng độ đáy', i.c2, 0.5, 100, 'mg/L'], ['CrCl', i.crcl, 1, 250, 'mL/phút'], ['cân nặng', i.can, 25, 250, 'kg']]);
+    if (th) return { loi: th };
     const dose = +i.dose, tau = +i.tau, cmin = +i.c2, crcl = +i.crcl, can = +i.can, ti = tTruyen(dose);
     const vd = vPop(crcl, can).vd;
     const f = ke => vSS(dose, tau, ke, vd).cmin - cmin;
@@ -304,6 +338,8 @@
     return { deXuat: ds.slice(0, 3), ket };
   }
   function vLienTuc(i) { // Css đo được, liều ngày hiện tại
+    const th = vThieu([['Css đo được', i.css, 1, 100, 'mg/L'], ['liều đang truyền', i.ngay, 250, 6000, 'mg/24 giờ']]);
+    if (th) return { loi: th };
     const css = +i.css, ngay = +i.ngay;
     const cl = ngay / 24 / css, auc = css * 24;
     const moi = Math.min(4500, r250(22.5 * cl * 24));
@@ -311,6 +347,8 @@
     return { cl, auc, moi, mgGio: moi / 24, ket };
   }
   function vLocMau(i) {
+    const th = vThieu([['nồng độ trước lọc', i.truoc, 0.5, 100, 'mg/L'], ['liều sau lọc đang dùng', i.lieu, 250, 3000, 'mg']]);
+    if (th) return { loi: th };
     const c = +i.truoc, lieu = +i.lieu;
     if (c < 10) return { ket: 'Nồng độ trước lọc < 10 mg/L: cho thêm liều bổ sung ngay sau buổi lọc (ví dụ 500–750 mg) và tăng liều duy trì 250–500 mg.', moi: lieu + 500 };
     if (c < 15) return { ket: 'Nồng độ trước lọc 10–14,9 mg/L: tăng liều sau lọc thêm 250 mg.', moi: lieu + 250 };
@@ -318,7 +356,7 @@
     if (c <= 25) return { ket: 'Nồng độ trước lọc 20,1–25 mg/L: giảm liều sau lọc 250 mg.', moi: Math.max(250, lieu - 250) };
     return { ket: 'Nồng độ trước lọc > 25 mg/L: không cho liều sau buổi lọc này, đo lại trước buổi lọc sau.', moi: 0 };
   }
-  const VANCO = { vPop, vSS, vKhoiDau, vPha, vHaiMau, vMotMau, vLienTuc, vLocMau, NHIEM };
+  const VANCO = { vNhiem, vPop, vSS, vKhoiDau, vPha, vHaiMau, vMotMau, vLienTuc, vLocMau, NHIEM };
 
 
   // ---------- 6. Lịch 7 ngày cho bệnh nhân lọc máu chu kỳ ----------
@@ -349,7 +387,7 @@
       if (P.kieu === 'sauLoc') {
         let nap, lo, hi, l72 = null;
         if (P.vanco) {
-          const k = VANCO.vKhoiDau({ can, cao: i.cao, trangThai: 'hd', nhiem: nang ? 'nang' : 'vua' });
+          const k = VANCO.vKhoiDau({ can, cao: i.cao, trangThai: 'hd', nhiem: i.thuoc && i.thuoc.length ? (nang ? 'nang' : 'vua') : VANCO.vNhiem(i.hoiChung, i.co && i.co.nang) });
           nap = f0(k.nap) + ' mg'; lo = k.duyTri.lo; hi = k.duyTri.hi;
         } else if (P.mgkg) {
           const w = id === 'daptomycin' ? can : t.wam, st = id.startsWith('genta') ? 10 : 50;
@@ -409,6 +447,7 @@
         ev: ev.filter(e => e.t >= 24 * dd && e.t < 24 * dd + 24).map(e => ({ ...e, gio: hhmm(e.t) })) });
     }
     if (!ngayLoc.length) ghiChu.push('Chưa chọn ngày lọc.');
+    if (ds.includes('rifampicin')) ghiChu.push('Rifampicin: lịch xếp từ giờ đã nhập, nhưng chỉ bắt đầu sau 3–5 ngày khi cấy máu đã sạch khuẩn.');
     ghiChu.push('Liều duy trì theo Sanford/tờ hướng dẫn cho lọc máu 3 lần/tuần; nếu buổi lọc dời giờ, cho thuốc ngay khi kết thúc buổi lọc thực tế.');
     return { ngay, thuoc, ghiChu, nguon, kq };
   }
@@ -511,8 +550,10 @@
     if (V.gram === '-' && o === 'bung') ghi.push('Ổ bụng: cần phủ kỵ khí. Nếu thuốc chọn không phải piperacillin-tazobactam, carbapenem, amoxicillin-clavulanate hay ampicillin-sulbactam thì thêm metronidazole.');
     // --- xếp loại từng thuốc ---
     const ctx = { t: null, hd: inp.trangThai === 'hd', diUng: inp.diUng || 'khong', qtc: +inp.qtc || 0 };
-    let t = null; if (inp.can && (ctx.hd || inp.cr)) { t = than(inp); t.can = +inp.can; ctx.t = t; }
-    const thuTu = [...V.uu, ...Object.keys(K.THUOC).filter(k => !V.uu.includes(k))];
+    let t = null; if (inp.can && (ctx.hd || inp.cr)) { t = than(inp); t.can = +inp.can; t.nhiem = nang || o !== 'da' ? 'nang' : 'vua'; ctx.t = t; }
+    const bqEsbl = o === 'bq' && co.esbl ? ['nitrofurantoin', 'tmp-smx'] : []; // IDSA 2026: viêm bàng quang do ESBL
+    if (bqEsbl.length) ghi.push('Viêm bàng quang do vi khuẩn nghi sinh ESBL: ưu tiên nitrofurantoin, rồi TMP-SMX nếu nhạy; fosfomycin là thay thế, chỉ cho E. coli (IDSA 2026).');
+    const thuTu = [...bqEsbl, ...V.uu.filter(k => !bqEsbl.includes(k)), ...Object.keys(K.THUOC).filter(k => !V.uu.includes(k))];
     const dung = [], han = [], khong = [], chuaLam = [];
     const OL = {}; for (const [k, os, muc, ly] of K.O_LUAT) if (os.includes(o)) OL[k] = [muc, ly];
     const ESBL_HAN = ['pip-tazo', 'cefepime', 'cefop-sul', 'amox-clav', 'ampi-sul'];
@@ -534,6 +575,7 @@
       if (st === 'I') lyHan.push(o === 'bq' ? 'trung gian (I): dùng được cho bàng quang vì thuốc cô đặc trong nước tiểu, dùng liều cao' : 'trung gian (I): chỉ dùng liều cao/truyền kéo dài, ưu tiên thuốc nhạy khác');
       if (co.esbl && o !== 'bq' && ESBL_HAN.includes(k)) lyHan.push('nghi ESBL: không ưu tiên cho nhiễm khuẩn ngoài bàng quang dù S');
       if (inp.vk === 'ampc' && o !== 'bq' && ['ceftriaxone', 'cefotaxime', 'ceftazidime', 'pip-tazo'].includes(k)) lyHan.push('nguy cơ bật AmpC trong điều trị; dùng cefepime');
+      if ((inp.vk === 'sau' || inp.vk === 'cons') && !co.mssa && !co.mrsa && carb.includes(k)) lyHan.push('chưa có kết quả oxacillin/cefoxitin: chưa biết có kháng methicillin không, không dùng carbapenem cho tụ cầu');
       if (co.mssa && ['vancomycin', 'teicoplanin', 'daptomycin', 'linezolid'].includes(k)) lyHan.push('MSSA: kém hơn oxacillin/cefazolin, chỉ dùng khi dị ứng beta-lactam');
       if (co.mssa && ['amox-clav', 'ampi-sul', 'pip-tazo', 'ceftriaxone', 'cefuroxime', 'cefotaxime', 'cefepime', 'meropenem', 'imipenem', 'ertapenem', 'cefop-sul'].includes(k)) lyHan.push('MSSA: dùng thuốc phổ hẹp (oxacillin/cefazolin)');
       if (!co.esbl && !co.cre && ['ertapenem', 'meropenem', 'imipenem', 'caz-avi', 'colistin', 'polymyxin-b', 'tigecycline'].includes(k) && (V.gram === '-')) {
@@ -555,5 +597,5 @@
     if (!t && !ctx.hd) ghi.push('Chưa nhập cân nặng, creatinin: chưa tính liều theo thận.');
     return { vk: V.ten, gram: V.gram, o: (K.O.find(x => x[0] === o) || [o, o])[1], co, de: dung.slice(0, 3), khac: dung.slice(3), han, khong, chuaLam, ghi, canhBao, than: t, nang };
   }
-  return { than, lieu, loTrinh, D, VANCO, lichHD, chot, docPhieu, ksd };
+  return { kiemCr, than, lieu, loTrinh, D, VANCO, lichHD, chot, docPhieu, ksd };
 });

@@ -58,3 +58,5 @@ TDP = {
  'paxlovid': ('Rối loạn vị giác, tiêu chảy; tương tác thuốc rất nhiều (ritonavir ức chế mạnh CYP3A4, P-gp).', 'Kiểm tra toàn bộ đơn thuốc tim mạch trước khi kê.'),
  'remdesivir': ('Tăng men gan, phản ứng truyền, nhịp chậm xoang.', 'Men gan trước và trong điều trị; theo dõi nhịp tim.'),
 }
+# thuốc cùng hoạt chất, khác liều hoặc đường dùng (chỉ dùng trong công cụ)
+for _a, _b in (('vanco-po-tc', 'vanco-po'), ('metro-tc', 'metronidazole'), ('clinda-po', 'clindamycin')): TDP[_a] = TDP[_b]

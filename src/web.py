@@ -4,7 +4,7 @@ import re, json, html, pathlib, shutil
 import build as B
 import export
 ROOT = B.ROOT; OUT = ROOT/'web'; OUT.mkdir(exist_ok=True)
-CACHE = 'sotay-khangsinh-v12'
+CACHE = 'sotay-khangsinh-v13'
 VAR = {k: f'var(--{k})' for k in ['navy2', 'A', 'B', 'C', 'D', 'E', 'F']}
 css = (ROOT/'web.css').read_text()
 css += '''
@@ -26,7 +26,7 @@ css += '''
 .tool legend{font-weight:800;color:var(--gh);padding:0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
 .tool .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tool label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--ink)}
-.tool input[type=number],.tool select{height:44px;font-size:16px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+.tool input[type=number],.tool input[data-so],.tool select{height:44px;font-size:16px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
 .tool .row{display:flex;gap:8px}
 .tool .row select{max-width:110px}
 .tool .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
@@ -110,7 +110,7 @@ css += '''
 '''
 shell = (ROOT/'shell.js').read_text()
 
-def strip(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
+def strip(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<(?=[a-zA-Z/!])[^>]+>', ' ', h))).strip()
 def nolink(h): return h  # link "trang N" giữ nguyên, định tuyến theo #id
 
 views, idx, seq, tt = [], [], [], {}
@@ -178,20 +178,20 @@ VTOOL = '''<div class="box warn"><span class="lab">Công cụ hỗ trợ</span>T
 </form><div class="out" id="v-out1" aria-live="polite"></div></div>
 <div class="vpane" id="vp2" hidden><form class="tool" autocomplete="off" onsubmit="return false">
 <fieldset><legend>Kết quả nồng độ</legend>
-<label class="f">Loại mẫu<select id="h-mode"><option value="hai">2 mẫu (đỉnh + đáy) cùng 1 liều: chính xác nhất</option><option value="mot">1 mẫu đáy (ước tính, cần tính liều khởi đầu trước)</option><option value="lt">Truyền liên tục: Css</option><option value="hd">Lọc máu chu kỳ: nồng độ trước lọc</option></select></label>
+<label class="f">Loại mẫu<select id="h-mode"><option value="hai">2 mẫu (đỉnh + đáy) cùng 1 liều: chính xác nhất</option><option value="mot">1 mẫu đáy (ước tính, cần điền thông tin bệnh nhân ở thẻ 1)</option><option value="lt">Truyền liên tục: Css</option><option value="hd">Lọc máu chu kỳ: nồng độ trước lọc</option></select></label>
 <div class="g" data-m="hai mot" style="margin-top:10px">
 <label class="f">Liều đang dùng (mg)<input type="number" id="h-dose" min="250" max="3000" step="250" inputmode="numeric" placeholder="1000"></label>
 <label class="f">Mỗi (giờ)<input type="number" id="h-tau" min="6" max="72" inputmode="numeric" placeholder="12"></label>
 </div>
 <div class="g" data-m="hai" style="margin-top:10px">
 <label class="f">Nồng độ 1 (mg/L)<input type="number" id="h-c1" step="0.1" inputmode="decimal" placeholder="32"></label>
-<label class="f">Lấy lúc (giờ từ khi bắt đầu truyền)<input type="number" id="h-t1" step="0.25" inputmode="decimal" placeholder="2"></label>
+<label class="f">Lấy lúc (giờ từ khi bắt đầu truyền)<input type="number" id="h-t1" step="0.25" inputmode="decimal" placeholder="3"></label>
 </div>
 <div class="g" data-m="hai mot" style="margin-top:10px">
 <label class="f"><span data-m="hai">Nồng độ 2 (mg/L)</span><span data-m="mot">Nồng độ đáy (mg/L)</span><input type="number" id="h-c2" step="0.1" inputmode="decimal" placeholder="12"></label>
 <label class="f">Lấy lúc (giờ từ khi bắt đầu truyền)<input type="number" id="h-t2" step="0.25" inputmode="decimal" placeholder="11.5"></label>
 </div>
-<p class="hint" data-m="hai mot">Mốc giờ tính từ lúc <b>bắt đầu</b> truyền liều đó. Ví dụ liều 8 giờ sáng, truyền 1 giờ, lấy mẫu 10 giờ → 2; mẫu đáy 30 phút trước liều 20 giờ → 11,5.</p>
+<p class="hint" data-m="hai mot">Mốc giờ tính từ lúc <b>bắt đầu</b> truyền liều đó. Ví dụ liều 1 g lúc 8 giờ, truyền đến 9 giờ 45, lấy mẫu 11 giờ → 3; mẫu đáy 30 phút trước liều 20 giờ → 11,5. Công cụ tính theo tốc độ ≤ 10 mg/phút.</p>
 <div class="g" data-m="lt" style="margin-top:10px">
 <label class="f">Css đo được (mg/L)<input type="number" id="h-css" step="0.1" inputmode="decimal" placeholder="18"></label>
 <label class="f">Liều đang truyền (mg/24 giờ)<input type="number" id="h-ngay" step="50" inputmode="numeric" placeholder="2000"></label>
@@ -302,7 +302,7 @@ add_view('qr', 'E', 'Mã QR & bản PDF', f'''
 <p><a class="btn" href="{B.PDF_NAME}" download>Tải bản PDF {B.TOTAL} trang (khổ A5)</a></p></div></div>
 <div class="box note"><span class="lab">Bản mới nhất</span>Bản web và bản PDF cùng nội dung, cập nhật cùng lúc. Đọc được khi mất mạng sau lần mở đầu; thêm vào màn hình chính để mở như ứng dụng.</div>
 <div class="box warn"><span class="lab">Công cụ hỗ trợ</span>Không thay thế đánh giá lâm sàng, kháng sinh đồ và phác đồ bệnh viện. Chỗ ghi <span class="ck">ĐỐI CHIẾU</span> cần đối chiếu khoa Dược.</div>
-<p class="small">Biên soạn: Khoa Tim mạch Can thiệp, Bệnh viện Đa khoa Hồng Hưng, Tây Ninh.</p>''', B.pno['qr'])
+<p class="small">Biên soạn: BS. Thái Bình Dương.</p>''', B.pno['qr'])
 
 side, cards = [], []
 for s in 'MABCDE':
@@ -326,8 +326,8 @@ quick = [('cong-cu', 'Tính lộ trình', 'Cân nặng, creatinin, hội chứng
 qg = ''.join(f'<a class="q" href="#{i}" style="border-top-color:{VAR[B.SECS[s][1]]}"><b>{t}</b><span>{d}</span></a>' for i, t, d, s in quick)
 
 home = f'''<section class="view" id="v-home" data-id="home" style="max-width:none">
-<div class="hero" style="background:#0f3b3a">{B.PILL}<span class="chip"><img src="{B.LOGO}" alt="Bệnh viện Đa khoa Hồng Hưng"></span>
-<p class="org">Khoa Tim mạch Can thiệp · BVĐK Hồng Hưng</p>
+<div class="hero" style="background:#0f3b3a">{B.PILL}<span class="chip"><img src="{B.LOGO}" alt="Viên thuốc và vi khuẩn"></span>
+<p class="org">BS. Thái Bình Dương</p>
 <h1>Sổ tay sử dụng kháng sinh</h1>
 <p class="lead">Phác đồ kinh nghiệm theo hội chứng, nhiễm khuẩn liên quan tim mạch can thiệp và mạch máu, chỉnh liều ở bệnh thận mạn chưa lọc máu và lọc máu chu kỳ, công cụ tính lộ trình kháng sinh.</p>
 <div class="meta"><span class="pill">IDSA · ESC 2023 · SSC 2021, 2026 · EHRA · KDIGO · Bộ Y tế</span><span class="pill g">{B.VERSION}</span></div>
@@ -351,6 +351,7 @@ ui = (ROOT/'ui.js').read_text()
 vui = (ROOT/'vui.js').read_text()
 lui = (ROOT/'lui.js').read_text()
 kui = (ROOT/'kui.js').read_text()
+sojs = (ROOT/'so.js').read_text()
 tooljs = 'window.KSDATA=' + json.dumps(DATA, ensure_ascii=False) + ';window.KSRN=' + json.dumps(RN) + ';\n' + eng + '\n' + ui + '\n' + vui + '\n' + lui + '\n' + kui
 
 page = f'''<!DOCTYPE html>
@@ -364,7 +365,7 @@ page = f'''<!DOCTYPE html>
 <style>{css}</style></head><body>
 <header class="top" id="top" style="background:#0f3b3a">
 <button class="tb only-m" id="menu" aria-label="Mở mục lục"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Mục lục</button>
-<a class="brand" href="#home"><span class="chip"><img src="{B.LOGO}" alt="BVĐK Hồng Hưng"></span><span class="bt">Sổ tay sử dụng kháng sinh<small>Khoa Tim mạch Can thiệp</small></span></a>
+<a class="brand" href="#home"><span class="chip"><img src="{B.LOGO}" alt="Viên thuốc và vi khuẩn"></span><span class="bt">Sổ tay sử dụng kháng sinh<small>BS. Thái Bình Dương</small></span></a>
 <span class="grow"></span>
 <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q1" type="search" placeholder="Tìm: vancomycin, lọc máu…" autocomplete="off" aria-label="Tìm trong sổ tay"><div class="res" id="r1"></div></div>
 <button class="tb only-m" id="sbtn" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -373,7 +374,9 @@ page = f'''<!DOCTYPE html>
 <div class="wrap"><aside class="side" id="side" aria-label="Mục lục"><input class="flt" id="flt" type="search" placeholder="Lọc mục lục…" aria-label="Lọc mục lục">{''.join(side)}</aside>
 <main id="main">{home}{''.join(views)}</main></div>
 <script>{js}</script>
-<script>{tooljs}</script></body></html>'''
+<script>{tooljs}</script><script id="so-thap-phan">
+{sojs}</script>
+</body></html>'''
 (OUT/'index.html').write_text(page)
 
 sw = (ROOT/'assets/sw.js').read_text().replace("sotay-suytim-v2", CACHE).replace('Sổ tay suy tim', B.TITLE)
@@ -384,7 +387,7 @@ assert '/ocr/' in sw
 assert CACHE in sw and B.PDF_NAME in sw
 (OUT/'sw.js').write_text(sw)
 man = json.loads((ROOT/'assets/manifest.webmanifest').read_text())
-man['name'] = 'Sổ tay sử dụng kháng sinh – BVĐK Hồng Hưng'; man['short_name'] = 'Sổ tay kháng sinh'
+man['name'] = 'Sổ tay sử dụng kháng sinh'; man['short_name'] = 'Sổ tay kháng sinh'
 man['background_color'] = man['theme_color'] = '#0f3b3a'
 (OUT/'manifest.webmanifest').write_text(json.dumps(man, ensure_ascii=False, indent=2))
 for f in ['icon-192.png', 'icon-512.png']: shutil.copy(ROOT/'assets'/f, OUT/f)

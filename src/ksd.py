@@ -62,10 +62,10 @@ GN_TN_GP = ['aztreonam', 'colistin', 'polymyxin-b']  # Gram dương kháng tự 
 
 VK = {
  'sau':   dict(ten='Staphylococcus aureus', gram='+', ten_en=['staphylococcus aureus', 'staph aureus', 's. aureus', 's.aureus', 'mrsa', 'mssa'],
-              tn=GN_TN_GP + ['ertapenem'],
+              tn=GN_TN_GP,
               uu=['oxacillin', 'cefazolin', 'vancomycin', 'daptomycin', 'linezolid', 'teicoplanin', 'tmp-smx', 'doxycycline', 'clindamycin', 'levofloxacin']),
  'cons':  dict(ten='Tụ cầu coagulase âm (S. epidermidis…)', gram='+', ten_en=['staphylococcus epidermidis', 'coagulase negative', 'coagulase-negative', 'staphylococcus haemolyticus', 'staphylococcus hominis', 'staphylococcus capitis', 'staphylococcus lugdunensis', 'staphylococcus warneri', 'cons'],
-              tn=GN_TN_GP + ['ertapenem'],
+              tn=GN_TN_GP,
               uu=['oxacillin', 'cefazolin', 'vancomycin', 'daptomycin', 'linezolid', 'teicoplanin', 'tmp-smx', 'doxycycline', 'clindamycin']),
  'efa':   dict(ten='Enterococcus faecalis', gram='+', ten_en=['enterococcus faecalis', 'e. faecalis', 'enterococcus spp', 'enterococcus'],
               tn=GN_TN_GP + ['oxacillin', 'cefazolin', 'cefuroxime', 'ceftriaxone', 'cefotaxime', 'ceftazidime', 'cefepime', 'cefop-sul', 'caz-avi', 'ertapenem', 'clindamycin', 'tmp-smx', 'erythromycin', 'gentamicin', 'amikacin', 'tobramycin'],

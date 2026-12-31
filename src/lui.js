@@ -29,7 +29,7 @@
     const thuoc = tu ? [...root.querySelectorAll('#l-thuoc input:checked')].map(x => x.value) : null;
     if (tu && !thuoc.length) loi.push('Chọn ít nhất 1 kháng sinh.');
     if (!val('#l-gionay') || !val('#l-gioloc')) loi.push('Nhập giờ hiện tại và giờ bắt đầu lọc.');
-    if (loi.length) { out.innerHTML = '<div class="wa">' + loi.map(esc).join('<br>') + '</div>'; return; }
+    if (loi.length) { text = ''; out.innerHTML = '<div class="wa">' + loi.map(esc).join('<br>') + '</div>'; return; }
     const co = {}; root.querySelectorAll('#l-co input').forEach(x => co[x.value] = x.checked);
     const inp = { gioi: root.querySelector('input[name=lgioi]:checked').value, can, cao, tuoi: 60, ngayLoc, homNay: +val('#l-homnay'),
       gioNay: gio(val('#l-gionay')), gioLoc: gio(val('#l-gioloc')), dai: +val('#l-dai'), thuoc, hoiChung: tu ? null : val('#l-hc'),
@@ -66,6 +66,8 @@
     h += '<div class="card"><h3>Ghi chú</h3><ul>' + o.ghiChu.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><p class="disc">Gợi ý cho người lớn lọc máu 3 lần/tuần. Bác sĩ điều trị quyết định; đối chiếu dược lâm sàng và biệt dược tại khoa.</p></div>';
     out.innerHTML = h;
   }
+  // đổi đầu vào sau khi lập lịch: xóa lịch cũ
+  root.addEventListener('input', () => { if ($('#l-out').innerHTML) $('#l-out').innerHTML = ''; text = ''; });
   $('#l-go').addEventListener('click', tinh);
   $('#l-cp').addEventListener('click', () => { if (!text) tinh(); if (text && navigator.clipboard) navigator.clipboard.writeText(text).then(() => { $('#l-cp').textContent = 'Đã sao chép'; setTimeout(() => $('#l-cp').textContent = 'Sao chép lịch', 1500); }, () => {}); });
   $('#l-in').addEventListener('click', () => { if (!$('#l-out').innerHTML) tinh(); window.print(); });

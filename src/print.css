@@ -78,7 +78,7 @@ table.ckl td{font-size:8.2pt;line-height:1.5}
 .cover .band{position:relative;background:#16324f;color:#fff;height:132mm;padding:12mm 10mm 0}
 .cover svg.ecg{position:absolute;left:0;right:0;bottom:6mm;width:100%;height:22mm;opacity:.4}
 .cover .chip{display:inline-flex;background:#fffdf8;border-radius:2mm;padding:2mm 3mm}
-.cover .chip img{height:13mm}
+.cover .chip img{height:15mm;width:15mm}
 .cover .org{margin:7mm 0 2mm;font-size:8.6pt;opacity:.9;font-weight:600}
 .cover h1{font-size:27pt;line-height:1.05;font-weight:800}
 .cover .lead{margin-top:4mm;font-size:8.8pt;opacity:.92;max-width:118mm;position:relative}
